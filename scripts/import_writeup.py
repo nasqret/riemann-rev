@@ -22,8 +22,8 @@ agent needs, and nothing else:
 * catalogue/catalogue.json (every background declaration the argument uses, classified) and
   catalogue/second-reading-verdicts.json (the second reader's comparison of each named theorem with its published
   statement: the verdict, the comparison, the sources, the place in the Lean source);
-* paper/paper.pdf, when the workspace has built it (book/paper/): the paper that proves the top layers of the
-  argument in full and quotes the rest;
+* paper/paper.pdf and paper/paper2.pdf, when the workspace has built them (book/paper/, book/paper2/): the paper
+  that proves the top layers of the argument in full and quotes the rest, and its sequel one layer deeper;
 * reading/, when the workspace has built it (book/reading/reading-handout.pdf): the reading edition, the same text
   without the links to the Lean source, cut into chapters like the handout (or, if its outline has no chapters,
   with the chapter PDFs of book/reading/chapters/);
@@ -390,25 +390,26 @@ def import_reading(ws: Path) -> dict | None:
     return info
 
 
-def import_paper(ws: Path) -> dict | None:
-    """The paper to layer 4 (book/paper/ of the workspace, built by its build_paper.py): one PDF, with the numbers of
-    its build report. It is imported only when the report names no problem."""
-    src = ws / "book" / "paper"
+def import_paper(ws: Path, folder: str = "paper", name: str = "paper.pdf") -> dict | None:
+    """A paper of the workspace (book/paper/: layers 0 to 4; book/paper2/: its sequel on layer 5; both built by
+    book/paper/build_paper.py): one PDF, with the numbers of its build report. It is imported only when the report
+    names no problem."""
+    src = ws / "book" / folder
     pdf, rep = src / "paper.pdf", src / "report.json"
     if not (pdf.is_file() and rep.is_file()):
-        print("the paper to layer 4: not built in the workspace (book/paper/paper.pdf); not imported")
+        print(f"book/{folder}/paper.pdf: not built in the workspace; not imported")
         return None
     report = json.loads(rep.read_text(encoding="utf-8"))
     if report.get("problems"):
         sys.exit(f"import_writeup: the paper's build reports problems: {report['problems'][:3]}; not imported")
     if rep.stat().st_mtime < pdf.stat().st_mtime - 120:
         sys.exit("import_writeup: the paper's report is older than its PDF; rebuild it with build_paper.py")
-    dst = OUT / "paper" / "paper.pdf"
+    dst = OUT / "paper" / name
     copy_pdf(pdf, dst)
     reader = PdfReader(dst)
     title = " ".join(str((reader.metadata or {}).get("/Title") or "").split())
     n = report["numbers"]
-    return {"file": "paper/paper.pdf", "title": title, **pdf_facts(dst),
+    return {"file": f"paper/{name}", "title": title, **pdf_facts(dst),
             "words": len(subprocess.run(["pdftotext", str(dst), "-"], capture_output=True, text=True, check=True).stdout.split()),
             "results": n["PaperResults"], "facts": n["PaperFacts"], "layers": n["PaperLayers"],
             "sha256": hashlib.sha256(dst.read_bytes()).hexdigest()}
@@ -755,6 +756,7 @@ def run(args, WS: Path, rb: dict, pin: str, clone: Path | None, previous: dict |
     reading = None if args.no_reading else import_reading(WS)
     browse = None if args.no_browse else import_browse(WS)
     paper = import_paper(WS)
+    paper2 = import_paper(WS, "paper2", "paper2.pdf")       # published by the owner's word of 2 Dec 2026
 
     # the editions
     record = editions_record(clone, previous, args.edition, when)
@@ -770,7 +772,7 @@ def run(args, WS: Path, rb: dict, pin: str, clone: Path | None, previous: dict |
            "notes": notes, "units": units, "catalogue_entries": sum(len(e.get("declarations") or []) for e in cat),
            "second_reading_verdicts": len(verdicts),
            "documents": {f: pdf_facts(OUT / f) for f in ("handout.pdf", "catalogue-full.pdf")},
-           "chapters": chapters, "chapter_links": cut[1], "reading": reading, "browse": browse, "paper": paper,
+           "chapters": chapters, "chapter_links": cut[1], "reading": reading, "browse": browse, "paper": paper, "paper2": paper2,
            "files": {str(p.relative_to(OUT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
     (OUT / "MANIFEST.json").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())

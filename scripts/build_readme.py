@@ -315,6 +315,7 @@ def build() -> str:
     add("**The write-up of the condensed proof, a working draft:** "
         + (f"[the browsable proof]({SITE}/writeup/browse/) · [the proof in layers]({SITE}/writeup/browse/layers/) · " if wm.get("browse") else "")
         + (f"[the top of the proof as a paper (PDF)]({SITE}/writeup/{wm['paper']['file']}) · " if wm.get("paper") else "")
+        + (f"[its sequel, one layer deeper (PDF)]({SITE}/writeup/{wm['paper2']['file']}) · " if wm.get("paper2") else "")
         + f"[the handout (PDF)]({SITE}/writeup/handout.pdf) · "
         + (f"[the reading edition, without the Lean links (PDF)]({SITE}/writeup/{wm['reading']['file']}) · "
            if wm.get("reading") else "")

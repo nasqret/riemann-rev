@@ -237,16 +237,22 @@ def layers_card(prefix: str, st) -> tuple | None:
 
 
 def paper_card(prefix: str, man: dict, st) -> tuple | None:
-    """The card of the paper to layer 4 (writeup/paper/paper.pdf): its numbers are those of its build, in the manifest."""
-    p = man.get("paper")
+    """The card of the papers (writeup/paper/): the top of the proof to layer 4, and its sequel on layer 5. Their
+    numbers are those of their builds, in the manifest."""
+    p, p2 = man.get("paper"), man.get("paper2")
     if not p:
         return None
-    return ("arith", "The top of the proof, as a paper",
-            f"The first five layers of the argument written as one mathematical paper: from the Riemann hypothesis down "
+    text = (f"The first five layers of the argument written as one mathematical paper: from the Riemann hypothesis down "
             f"to three theorems on theta lifts, {p['results']} results with complete proofs, {p['facts']} quoted "
-            f"statements with their sources. {p['pages']} pages. Written by an AI system and compared with the notes by "
-            "two AI referees; not refereed by a human.",
-            [(prefix + p["file"], "Read the paper (PDF)")], st("writeup/paper"))
+            f"statements with their sources. {p['pages']} pages. ")
+    links = [(prefix + p["file"], "Read the paper (PDF)")]
+    if p2:
+        text += (f"A sequel goes one layer deeper and proves two of the three theorems and the bounds behind the third: "
+                 f"{p2['results']} results, {p2['facts']} quoted statements, {p2['pages']} pages. ")
+        links.append((prefix + p2["file"], "Read the sequel (PDF)"))
+    text += ("Written by an AI system and compared with the notes by AI referees; not refereed by a human.")
+    return ("arith", "The top of the proof, as a paper" if not p2 else "The top of the proof, in two papers", text, links,
+            st("writeup/paper"))
 
 
 def card(colour: str, title: str, text: str, links: list[tuple[str, str]], stamp_html: str) -> str:
