@@ -314,6 +314,7 @@ def build() -> str:
     wed = load("writeup/editions.json")             # every published edition, from the public history
     add("**The write-up of the condensed proof, a working draft:** "
         + (f"[the browsable proof]({SITE}/writeup/browse/) · [the proof in layers]({SITE}/writeup/browse/layers/) · " if wm.get("browse") else "")
+        + (f"[the top of the proof as a paper (PDF)]({SITE}/writeup/{wm['paper']['file']}) · " if wm.get("paper") else "")
         + f"[the handout (PDF)]({SITE}/writeup/handout.pdf) · "
         + (f"[the reading edition, without the Lean links (PDF)]({SITE}/writeup/{wm['reading']['file']}) · "
            if wm.get("reading") else "")

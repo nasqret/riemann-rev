@@ -236,6 +236,19 @@ def layers_card(prefix: str, st) -> tuple | None:
             [(prefix + "browse/layers/", "Start at the theorem")], st("writeup/browse/layers"))
 
 
+def paper_card(prefix: str, man: dict, st) -> tuple | None:
+    """The card of the paper to layer 4 (writeup/paper/paper.pdf): its numbers are those of its build, in the manifest."""
+    p = man.get("paper")
+    if not p:
+        return None
+    return ("arith", "The top of the proof, as a paper",
+            f"The first five layers of the argument written as one mathematical paper: from the Riemann hypothesis down "
+            f"to three theorems on theta lifts, {p['results']} results with complete proofs, {p['facts']} quoted "
+            f"statements with their sources. {p['pages']} pages. Written by an AI system and compared with the notes by "
+            "two AI referees; not refereed by a human.",
+            [(prefix + p["file"], "Read the paper (PDF)")], st("writeup/paper"))
+
+
 def card(colour: str, title: str, text: str, links: list[tuple[str, str]], stamp_html: str) -> str:
     """A card: the title links to the first link; the others stand in the bottom row; the stamp closes the card."""
     first = esc(links[0][0])
@@ -284,6 +297,9 @@ def writeup_page() -> str:
         lc = layers_card("", st)
         if lc:
             cards.append(lc)
+    pc = paper_card("", man, st)
+    if pc:
+        cards.append(pc)
     cards += [("dest", "The catalogue of quoted results", "Every background result that the argument uses, classified as "
                                                          "a definition, an elementary lemma, a named theorem or a "
                                                          "substantial result, with references; for a named theorem, how "
@@ -483,6 +499,9 @@ def home(has_book: bool) -> str:
     lc = layers_card("writeup/", st) if browse else None
     if lc:
         cards.append(lc)
+    pc = paper_card("writeup/", man, st)
+    if pc:
+        cards.append(pc)
     if browse:
         cards.append(("ana", "The browsable proof", f"All {len(man['notes'])} notes in the browser, each beside its "
                       "structured proofs and the Lean lines of its statements, with a page for every chapter.",
@@ -706,7 +725,7 @@ def main() -> int:
     # the current edition of the write-up: its chapters, and the reading edition and the annotated version in the
     # browser when the import has brought them (scripts/import_writeup.py); earlier editions stay at their commits
     shutil.copytree(ROOT / "writeup" / "chapters", OUT / "writeup" / "chapters")
-    for sub in ("reading", "browse"):
+    for sub in ("reading", "browse", "paper"):
         if (ROOT / "writeup" / sub).is_dir():
             shutil.copytree(ROOT / "writeup" / sub, OUT / "writeup" / sub)
     (OUT / "writeup" / "index.html").write_text(writeup_page(), encoding="utf-8")

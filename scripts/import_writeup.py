@@ -22,6 +22,8 @@ agent needs, and nothing else:
 * catalogue/catalogue.json (every background declaration the argument uses, classified) and
   catalogue/second-reading-verdicts.json (the second reader's comparison of each named theorem with its published
   statement: the verdict, the comparison, the sources, the place in the Lean source);
+* paper/paper.pdf, when the workspace has built it (book/paper/): the paper that proves the top layers of the
+  argument in full and quotes the rest;
 * reading/, when the workspace has built it (book/reading/reading-handout.pdf): the reading edition, the same text
   without the links to the Lean source, cut into chapters like the handout (or, if its outline has no chapters,
   with the chapter PDFs of book/reading/chapters/);
@@ -388,6 +390,30 @@ def import_reading(ws: Path) -> dict | None:
     return info
 
 
+def import_paper(ws: Path) -> dict | None:
+    """The paper to layer 4 (book/paper/ of the workspace, built by its build_paper.py): one PDF, with the numbers of
+    its build report. It is imported only when the report names no problem."""
+    src = ws / "book" / "paper"
+    pdf, rep = src / "paper.pdf", src / "report.json"
+    if not (pdf.is_file() and rep.is_file()):
+        print("the paper to layer 4: not built in the workspace (book/paper/paper.pdf); not imported")
+        return None
+    report = json.loads(rep.read_text(encoding="utf-8"))
+    if report.get("problems"):
+        sys.exit(f"import_writeup: the paper's build reports problems: {report['problems'][:3]}; not imported")
+    if rep.stat().st_mtime < pdf.stat().st_mtime - 120:
+        sys.exit("import_writeup: the paper's report is older than its PDF; rebuild it with build_paper.py")
+    dst = OUT / "paper" / "paper.pdf"
+    copy_pdf(pdf, dst)
+    reader = PdfReader(dst)
+    title = " ".join(str((reader.metadata or {}).get("/Title") or "").split())
+    n = report["numbers"]
+    return {"file": "paper/paper.pdf", "title": title, **pdf_facts(dst),
+            "words": len(subprocess.run(["pdftotext", str(dst), "-"], capture_output=True, text=True, check=True).stdout.split()),
+            "results": n["PaperResults"], "facts": n["PaperFacts"], "layers": n["PaperLayers"],
+            "sha256": hashlib.sha256(dst.read_bytes()).hexdigest()}
+
+
 def roman(s: str) -> int | None:
     """The value of an upper-case Roman numeral (I, II, ..., VIII, ...), or None."""
     values = {"I": 1, "V": 5, "X": 10, "L": 50, "C": 100, "D": 500, "M": 1000}
@@ -728,6 +754,7 @@ def run(args, WS: Path, rb: dict, pin: str, clone: Path | None, previous: dict |
     # the reading edition and the browsable annotated version, when the workspace has built them
     reading = None if args.no_reading else import_reading(WS)
     browse = None if args.no_browse else import_browse(WS)
+    paper = import_paper(WS)
 
     # the editions
     record = editions_record(clone, previous, args.edition, when)
@@ -743,7 +770,7 @@ def run(args, WS: Path, rb: dict, pin: str, clone: Path | None, previous: dict |
            "notes": notes, "units": units, "catalogue_entries": sum(len(e.get("declarations") or []) for e in cat),
            "second_reading_verdicts": len(verdicts),
            "documents": {f: pdf_facts(OUT / f) for f in ("handout.pdf", "catalogue-full.pdf")},
-           "chapters": chapters, "chapter_links": cut[1], "reading": reading, "browse": browse,
+           "chapters": chapters, "chapter_links": cut[1], "reading": reading, "browse": browse, "paper": paper,
            "files": {str(p.relative_to(OUT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
     (OUT / "MANIFEST.json").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())
