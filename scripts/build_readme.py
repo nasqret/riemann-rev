@@ -313,7 +313,7 @@ def build() -> str:
     wm = load("writeup/MANIFEST.json")              # scripts/import_writeup.py: the edition of the write-up
     wed = load("writeup/editions.json")             # every published edition, from the public history
     add("**The write-up of the condensed proof, a working draft:** "
-        + (f"[the browsable proof]({SITE}/writeup/browse/) · " if wm.get("browse") else "")
+        + (f"[the browsable proof]({SITE}/writeup/browse/) · [the proof in layers]({SITE}/writeup/browse/layers/) · " if wm.get("browse") else "")
         + f"[the handout (PDF)]({SITE}/writeup/handout.pdf) · "
         + (f"[the reading edition, without the Lean links (PDF)]({SITE}/writeup/{wm['reading']['file']}) · "
            if wm.get("reading") else "")
@@ -352,7 +352,7 @@ def build() -> str:
         "their published statements). Every statement links to the Lean lines it renders, at the pinned commit. "
         "Made by AI agents and checked by programs, read again by an independent AI reader and by AI referees; "
         "**not yet refereed by a human**, and it does not say that RH is proved.\n>\n"
-        + (f"> **[Browse the proof]({SITE}/writeup/browse/)** · " if wm.get("browse") else "> ")
+        + (f"> **[Browse the proof]({SITE}/writeup/browse/)** · **[The proof in layers]({SITE}/writeup/browse/layers/)** · " if wm.get("browse") else "> ")
         + f"**[Read the handout (PDF)]({SITE}/writeup/handout.pdf)** · [chapter by chapter]({SITE}/writeup/#chapters)"
         + (f" · [the reading edition, without the Lean links (PDF)]({SITE}/writeup/{wm['reading']['file']})"
            if wm.get("reading") else "")

@@ -218,6 +218,24 @@ def stamp(*paths: str, edition: int | None = None, date: str | None = None, pref
     return " · ".join(parts)
 
 
+def layers_card(prefix: str, st) -> tuple | None:
+    """The card of the proof in layers (writeup/browse/layers/, built by Readback's `rb.py site`): its numbers are read
+    from the page's own data."""
+    g = ROOT / "writeup" / "browse" / "layers" / "data" / "graph.json"
+    if not g.is_file():
+        return None
+    graph = json.loads(g.read_text(encoding="utf-8"))
+    on = [n for n in graph["nodes"] if n.get("L") is not None]
+    lib = sum(1 for n in on if n["id"].startswith("lib/"))
+    fields = len(graph.get("fields") or [])
+    return ("accent", "The proof in layers",
+            f"Start at the Riemann hypothesis and go down through what each proof quotes, one layer at a time, as deep as "
+            f"you like: {len(graph['counts'])} layers, {len(on) - lib:,} results of the notes and {lib:,} of the "
+            f"background library" + (f", coloured by {fields} fields of mathematics" if fields else "") + ". Every "
+            "definition on hover, the Lean text and the literature beside each result, and your own notes.",
+            [(prefix + "browse/layers/", "Start at the theorem")], st("writeup/browse/layers"))
+
+
 def card(colour: str, title: str, text: str, links: list[tuple[str, str]], stamp_html: str) -> str:
     """A card: the title links to the first link; the others stand in the bottom row; the stamp closes the card."""
     first = esc(links[0][0])
@@ -263,6 +281,9 @@ def writeup_page() -> str:
         cards.append(("ana", "The browsable proof", "Each note in the browser, beside the structured proofs and the "
                                                     "Lean lines of its statements, with a page for every chapter.",
                       [("browse/", "Open the browsable proof")], st("writeup/browse")))
+        lc = layers_card("", st)
+        if lc:
+            cards.append(lc)
     cards += [("dest", "The catalogue of quoted results", "Every background result that the argument uses, classified as "
                                                          "a definition, an elementary lemma, a named theorem or a "
                                                          "substantial result, with references; for a named theorem, how "
@@ -459,6 +480,9 @@ def home(has_book: bool) -> str:
 
     # ---------------------------------------------------------------- read the proof
     cards = []
+    lc = layers_card("writeup/", st) if browse else None
+    if lc:
+        cards.append(lc)
     if browse:
         cards.append(("ana", "The browsable proof", f"All {len(man['notes'])} notes in the browser, each beside its "
                       "structured proofs and the Lean lines of its statements, with a page for every chapter.",
