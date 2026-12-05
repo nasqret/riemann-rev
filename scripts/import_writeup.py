@@ -22,6 +22,7 @@ agent needs, and nothing else:
 * catalogue/catalogue.json (every background declaration the argument uses, classified) and
   catalogue/second-reading-verdicts.json (the second reader's comparison of each named theorem with its published
   statement: the verdict, the comparison, the sources, the place in the Lean source);
+* paper/tour.pdf, when the workspace has built it (book/tour/): the guide to the layers below the two papers
 * paper/paper.pdf and paper/paper2.pdf, when the workspace has built them (book/paper/, book/paper2/): the paper
   that proves the top layers of the argument in full and quotes the rest, and its sequel one layer deeper;
 * reading/, when the workspace has built it (book/reading/reading-handout.pdf): the reading edition, the same text
@@ -757,6 +758,7 @@ def run(args, WS: Path, rb: dict, pin: str, clone: Path | None, previous: dict |
     browse = None if args.no_browse else import_browse(WS)
     paper = import_paper(WS)
     paper2 = import_paper(WS, "paper2", "paper2.pdf")       # published by the owner's word of 2 Dec 2026
+    tour = import_paper(WS, "tour", "tour.pdf")             # the guide to layers 6 to 16; owner's word of 5 Dec 2026
 
     # the editions
     record = editions_record(clone, previous, args.edition, when)
@@ -772,7 +774,7 @@ def run(args, WS: Path, rb: dict, pin: str, clone: Path | None, previous: dict |
            "notes": notes, "units": units, "catalogue_entries": sum(len(e.get("declarations") or []) for e in cat),
            "second_reading_verdicts": len(verdicts),
            "documents": {f: pdf_facts(OUT / f) for f in ("handout.pdf", "catalogue-full.pdf")},
-           "chapters": chapters, "chapter_links": cut[1], "reading": reading, "browse": browse, "paper": paper, "paper2": paper2,
+           "chapters": chapters, "chapter_links": cut[1], "reading": reading, "browse": browse, "paper": paper, "paper2": paper2, "tour": tour,
            "files": {str(p.relative_to(OUT)): hashlib.sha256(p.read_bytes()).hexdigest() for p in files}}
     (OUT / "MANIFEST.json").write_text(json.dumps(man, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     size = sum(p.stat().st_size for p in OUT.rglob("*") if p.is_file())

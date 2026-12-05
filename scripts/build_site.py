@@ -250,9 +250,16 @@ def paper_card(prefix: str, man: dict, st) -> tuple | None:
         text += (f"A sequel goes one layer deeper and proves two of the three theorems and the bounds behind the third: "
                  f"{p2['results']} results, {p2['facts']} quoted statements, {p2['pages']} pages. ")
         links.append((prefix + p2["file"], "Read the sequel (PDF)"))
+    tour = man.get("tour")
+    if tour:
+        text += (f"A guide to what lies below them explains, without proofs, the ideas of the deep layers in four "
+                 f"threads: {tour['pages']} pages. ")
+        links.append((prefix + tour["file"], "Read the guide to the deep part (PDF)"))
     text += ("Written by an AI system and compared with the notes by AI referees; not refereed by a human.")
-    return ("arith", "The top of the proof, as a paper" if not p2 else "The top of the proof, in two papers", text, links,
-            st("writeup/paper"))
+    title = "The top of the proof, as a paper" if not p2 else "The top of the proof, in two papers"
+    if tour:
+        title += ", and a guide below them"
+    return ("arith", title, text, links, st("writeup/paper"))
 
 
 def card(colour: str, title: str, text: str, links: list[tuple[str, str]], stamp_html: str) -> str:
