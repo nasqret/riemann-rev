@@ -197,7 +197,7 @@ and extend to analytic functions of all complex $`s`$, except for a simple pole 
 
 **(1)** says that there are no zeros to the right of the critical line (the pole of a principal character at $`s=1`$ is not a zero and is set aside). **(2)** says that the zeros in the critical strip lie on the critical line. **(3)** is the Riemann hypothesis itself, the case $`N=1`$: every zero of $`\zeta`$ other than the trivial zeros $`-2,-4,-6,\dots`$ has real part $`\tfrac12`$.
 
-Statements (1) and (2), for all $`N`$ and $`\chi`$, are the generalized Riemann hypothesis for Dirichlet $`L`$-functions. For the primes, the Riemann hypothesis is equivalent to the sharpest possible form of the prime number theorem: with $`\pi(x)`$ the number of primes up to $`x`$ and $`\mathrm{li}(x)=\int_0^x dt/\log\,t`$ (Schoenfeld, 1976),
+Statements (1) and (2), for all $`N`$ and $`\chi`$, are the generalized Riemann hypothesis for Dirichlet $`L`$-functions. Write $`\pi(x)`$ for the number of primes up to $`x`$ and $`\mathrm{li}(x)`$ for the Cauchy principal value of $`\int_0^x dt/\log\,t`$. The Riemann hypothesis is equivalent to the following [prime-counting bound](https://dlmf.nist.gov/27.12.E7) (Schoenfeld, 1976).
 
 ```math
 \bigl\lvert\pi(x)-\mathrm{li}(x)\bigr\rvert\ \lt \ \frac1{8\pi}\,\sqrt{\mathstrut x}\,\log\,x\qquad\text{for all }x\ge2657 .
@@ -268,7 +268,7 @@ def PrimitiveDirichletLZerosOnLine : Prop :=
 
 **The hypothesis.** Apart from the trivial zeros $`-2,-4,-6,\dots`$, all zeros of $`\zeta`$ lie in the strip $`0\lt \mathrm{Re}\,s\lt 1`$. The Riemann hypothesis (RH) says that they all lie exactly in the middle of it, on the *critical line* $`\mathrm{Re}\,s=\tfrac12`$. Enormous numbers of zeros have been computed, all on the line; the figure shows the first ten. A proof must exclude every zero off the line, for ever.
 
-**Why it matters.** RH is equivalent to the statement that the primes are distributed as regularly as they possibly can be: the error in the prime number theorem is of the order of $`\sqrt{\mathstrut x}`$, no larger. Hundreds of theorems in number theory have been proved *assuming* RH or its generalization.
+**Why it matters.** Under RH, the difference between the prime count $`\pi(x)`$ and the logarithmic integral $`\mathrm{li}(x)`$ is at most a constant times $`\sqrt{\mathstrut x}\,\log\,x`$ in absolute value for large $`x`$. Hundreds of theorems in number theory have been proved *assuming* RH or its generalization.
 
 **The generalization.** A Dirichlet character $`\chi`$ picks out the primes in an arithmetic progression, such as those ending in the digit 7. Each has its own function $`L(s,\chi)`$, and the generalized Riemann hypothesis (GRH) says the same about its zeros. The announced theorem covers all of them.
 
@@ -546,7 +546,7 @@ What each command needs, and what it should print, is in [`BUILDING.md`](BUILDIN
 
 | Term | Meaning |
 | --- | --- |
-| **Prime number theorem** | The number of primes up to $`x`$ is approximately $`x/\log\,x`$. The Riemann hypothesis is a statement about the size of the error in this approximation. |
+| **Prime number theorem** | The number of primes up to $`x`$ is approximately $`x/\log\,x`$. The logarithmic integral $`\mathrm{li}(x)`$ gives a closer approximation for large $`x`$. RH bounds the error in this second estimate. |
 | **Zeta function, $`\zeta(s)`$** | The function $`\sum_{n\ge1}n^{-s}`$, extended to all complex $`s\ne1`$. Its zeros control the distribution of the primes. |
 | **Critical strip, critical line** | The strip $`0\lt \mathrm{Re}\,s\lt 1`$, where all the interesting zeros lie, and its middle line $`\mathrm{Re}\,s=\tfrac12`$. |
 | **Dirichlet character, $`L(s,\chi)`$** | A periodic multiplicative function $`\chi`$ on the integers, and the series $`\sum\chi(n)n^{-s}`$ built from it. These govern the primes in arithmetic progressions. |

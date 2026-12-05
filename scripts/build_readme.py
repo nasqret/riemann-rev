@@ -188,8 +188,9 @@ STEPS = [
 ]
 
 GLOSSARY = [
-    ("Prime number theorem", "The number of primes up to $x$ is approximately $x/\\log x$. The Riemann hypothesis is a "
-     "statement about the size of the error in this approximation."),
+    ("Prime number theorem", "The number of primes up to $x$ is approximately $x/\\log x$. "
+     "The logarithmic integral $\\operatorname{li}(x)$ gives a closer approximation for large $x$. "
+     "RH bounds the error in this second estimate."),
     ("Zeta function, $\\zeta(s)$", "The function $\\sum_{n\\ge1}n^{-s}$, extended to all complex $s\\ne1$. Its zeros "
      "control the distribution of the primes."),
     ("Critical strip, critical line", "The strip $0<\\operatorname{Re}s<1$, where all the interesting zeros lie, and its "
@@ -584,9 +585,9 @@ def build() -> str:
         "critical line. **(3)** is the Riemann hypothesis itself, the case $N=1$: every zero of $\\zeta$ other than "
         "the trivial zeros $-2,-4,-6,\\dots$ has real part $\\tfrac12$.\n")
     add("Statements (1) and (2), for all $N$ and $\\chi$, are the generalized Riemann hypothesis for Dirichlet "
-        "$L$-functions. For the primes, the Riemann hypothesis is equivalent to the sharpest possible form of the "
-        "prime number theorem: with $\\pi(x)$ the number of primes up to $x$ and "
-        "$\\operatorname{li}(x)=\\int_0^x dt/\\log t$ (Schoenfeld, 1976),\n")
+        "$L$-functions. Write $\\pi(x)$ for the number of primes up to $x$ and $\\operatorname{li}(x)$ for "
+        "the Cauchy principal value of $\\int_0^x dt/\\log t$. The Riemann hypothesis is equivalent to the following "
+        "[prime-counting bound](https://dlmf.nist.gov/27.12.E7) (Schoenfeld, 1976).\n")
     add("```math\n\\bigl\\lvert\\pi(x)-\\operatorname{li}(x)\\bigr\\rvert\\ <\\ \\frac1{8\\pi}\\,\\sqrt x\\,\\log x\\qquad\\text{for all }x\\ge2657 .\n```\n")
     add("**The five formal statements.** The archive exports exactly five theorems; all five follow from "
         "statement (1). Each name links to its line in the public mirror of the archive.\n")
@@ -634,8 +635,9 @@ def build() -> str:
         "$0<\\operatorname{Re}s<1$. The Riemann hypothesis (RH) says that they all lie exactly in the middle of "
         "it, on the *critical line* $\\operatorname{Re}s=\\tfrac12$. Enormous numbers of zeros have been computed, all "
         "on the line; the figure shows the first ten. A proof must exclude every zero off the line, for ever.\n")
-    add("**Why it matters.** RH is equivalent to the statement that the primes are distributed as regularly as "
-        "they possibly can be: the error in the prime number theorem is of the order of $\\sqrt x$, no larger. "
+    add("**Why it matters.** Under RH, the difference between the prime count $\\pi(x)$ and the logarithmic "
+        "integral $\\operatorname{li}(x)$ is at most a constant times $\\sqrt x\\,\\log x$ in absolute value "
+        "for large $x$. "
         "Hundreds of theorems in number theory have been proved *assuming* RH or its generalization.\n")
     add("**The generalization.** A Dirichlet character $\\chi$ picks out the primes in an arithmetic progression, "
         "such as those ending in the digit 7. Each has its own function $L(s,\\chi)$, and the generalized Riemann "
