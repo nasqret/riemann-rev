@@ -149,7 +149,7 @@ Closure
 Fresh replay
 : Rechecking a proof from an empty kernel environment, including the imported Mathlib constants.
 
-NanoDA
+nanoda
 : An independent type checker for Lean, written in Rust; it checked the exported proof of the first cut.
 
 Cut

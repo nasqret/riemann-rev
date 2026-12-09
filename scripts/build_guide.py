@@ -146,13 +146,13 @@ def main() -> int:
         verb = "reports" if len(short) == 1 else "each report"
         icon = r"\textcolor{ok}{\checkmark\checkmark}"
         line = (f"two independent kernels accepted the complete proof. In runs of the reading project the Rust kernel "
-                f"NanoDA accepted all {n_rust} declarations of the exported proof, and the five statements matched an "
+                f"nanoda accepted all {n_rust} declarations of the exported proof, and the five statements matched an "
                 f"independently written Mathlib challenge. {names} {verb} a Lean kernel replay of all {count} "
                 f"modules. No axioms beyond {axioms}.")
     else:
         icon = r"\textcolor{inksoft}{$\nearrow$}"
         line = (f"A.\\,Sutherland reports a kernel replay of all {count} modules without rejections, a check of the "
-                f"exported proof by NanoDA, and no axioms beyond {axioms}.")
+                f"exported proof by nanoda, and no axioms beyond {axioms}.")
     out += [r"\newcommand{\FullProofIcon}{%s}" % icon, r"\newcommand{\FullProofLine}{%s}" % line]
     out += [
         r"\newcommand{\Rmax}{%.3f}" % rmax_up,

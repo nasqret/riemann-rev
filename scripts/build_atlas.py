@@ -583,7 +583,7 @@ def main() -> int:
                   "source lines, and only some of them were also checked one by one."
                   if st["full_proof"]["two_kernels"] else
                   "Its terms belong to the full replay of the archive reported by an external builder (Lean kernel "
-                  "and the Rust kernel NanoDA, standard axioms only); in this atlas they are read at their pinned "
+                  "and the Rust kernel nanoda, standard axioms only); in this atlas they are read at their pinned "
                   "source lines, and the reading project's own replay of the published solution is recorded "
                   "separately (see Verification).")
     pills_html = "".join(f'<span class="pill"><span class="ic" style="background:{c}">{i}</span>{esc(a)}: <b>{esc(b)}</b></span>'

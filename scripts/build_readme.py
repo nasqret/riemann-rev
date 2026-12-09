@@ -204,7 +204,7 @@ GLOSSARY = [
      "definition `RiemannHypothesis`."),
     ("Kernel", "The small, carefully reviewed core of a proof assistant that checks finished proofs. Everything "
      "else may be unreliable; if the kernel accepts a proof, the proof is correct relative to the axioms."),
-    ("NanoDA", "An independent kernel for Lean proofs, written in Rust. Agreement of two independently written "
+    ("nanoda", "An independent kernel for Lean proofs, written in Rust. Agreement of two independently written "
      "kernels guards against a bug in either."),
     ("Axioms", "The unproved starting points. Lean's standard ones are `propext`, `Classical.choice` and "
      "`Quot.sound`; a proof that used anything else would be suspect."),
@@ -489,7 +489,7 @@ def build() -> str:
                  listing(x for x in (cite(compare), cite(rebuilt), cite(first(stages, "Five theorems justified"))) if x)])
     rows.append(["Does a proof checker accept the complete proof?",
                  ("✅ **Yes, two independent ones.** " if two else "↗️ **Reported by an external builder.** ")
-                 + "Lean's kernel checks every step; NanoDA is a second kernel, written independently in Rust.",
+                 + "Lean's kernel checks every step; nanoda is a second kernel, written independently in Rust.",
                  listing(x for x in (cite(rust), cite(combined)) if x)])
     rows.append(["Has anyone else reproduced that?",
                  f"✅ **Yes.** {len(independent_people)} parties outside the reading project report accepting runs "

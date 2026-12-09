@@ -22,6 +22,7 @@ lines they cite; the numbers come from evidence files, not from memory.
 from __future__ import annotations
 
 import json
+import re
 import sys
 from collections import defaultdict, deque
 from pathlib import Path
@@ -50,7 +51,7 @@ STRATA = [
 TIERS = {
     "two-kernels": {"label": "Checked by two kernels", "color": "#047857", "icon": "✓✓",
                     "meaning": "Accepted by two independent proof checkers in runs of the reading project: "
-                               "a Lean replay or verified-mode comparison, and the Rust kernel NanoDA. The "
+                               "a Lean replay or verified-mode comparison, and the Rust kernel nanoda. The "
                                "ledger names the runs and their receipts."},
     "checked": {"label": "Kernel-checked at the archive pin", "color": "#059669", "icon": "✓",
                 "meaning": "Named declarations passed type, transitive-axiom (only propext, "
@@ -241,7 +242,7 @@ COMPONENTS = [
         "tier": "two-kernels",
         "status": "zeroFree_of_rpow_window passed at the archive pin; its specialization to zeta "
                   "(riemannHypothesis_of_prime_windows) passed a fresh Lean replay over 10,530 modules and "
-                  "the Rust kernel NanoDA on 61,697 exported declarations.",
+                  "the Rust kernel nanoda on 61,697 exported declarations.",
         "check": "None: machine-checked twice.",
         "figure": "spotlight", "timeline": [6],
     },
@@ -526,7 +527,7 @@ CUTS = [
         "components": ["statistic", "residues", "criterion", "reflection"],
         "tier": "two-kernels",
         "evidence": "Fresh Lean replay over 10,530 modules (766,938 constants) and the independent Rust kernel "
-                    "NanoDA on 61,697 exported declarations; 31 original modules; axioms propext, "
+                    "nanoda on 61,697 exported declarations; 31 original modules; axioms propext, "
                     "Classical.choice, Quot.sound.",
         "source": "references/archive-bridges/WindowBridge.lean",
     },
@@ -545,8 +546,27 @@ CUTS = [
 ]
 
 
+# Names that the imported records spell otherwise than their owners do. The checker nanoda is written in lowercase
+# by its author and in A. Sutherland's report (https://math.mit.edu/~drew/grh/); the reading project's records
+# write "NanoDA". The files in data/source/ stay as imported; the model writes the name as its owner does.
+OWN_SPELLING = {"NanoDA": "nanoda"}
+
+
+def respell(x):
+    """x (a string, or lists and dicts of them) with every name of OWN_SPELLING written as its owner writes it."""
+    if isinstance(x, str):
+        for other, own in OWN_SPELLING.items():
+            x = re.sub(rf"\b{re.escape(other)}\b", own, x)
+        return x
+    if isinstance(x, list):
+        return [respell(v) for v in x]
+    if isinstance(x, dict):
+        return {k: respell(v) for k, v in x.items()}
+    return x
+
+
 def load(name: str):
-    return json.loads((SRC / name).read_text(encoding="utf-8"))
+    return respell(json.loads((SRC / name).read_text(encoding="utf-8")))
 
 
 def node_tiers(mp: dict) -> dict[str, str]:

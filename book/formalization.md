@@ -277,7 +277,7 @@ iw = bd.model()['status']['independent_window']
 bd.show(f"**Second kernel.** The proof of `riemannHypothesis_of_prime_windows` was exported as a "
         f"stream of {iw['declarations']:,} declarations ({iw['raw_bytes']:,} bytes raw, "
         f"{iw['compressed_bytes']:,} compressed; compressed SHA-256 `{iw['compressed_sha256'][:16]}…`) and "
-        f"accepted by the independent Rust kernel NanoDA. Evidence summary from the model: "
+        f"accepted by the independent Rust kernel nanoda. Evidence summary from the model: "
         f"{bd.esc(bd.cut('cut-zeta')['evidence'])}")
 ```
 
@@ -326,7 +326,7 @@ bd.show(f"{bd.tier_badge(e['tier'])} *Status of the five exports in the imported
 
 * The window bridge: *if* the zeta prime sum satisfies the one-sided bound on arbitrarily late
   windows $[Y,Y^{3/2}]$ for every $\theta\in(\tfrac12,1)$, *then* Mathlib's `RiemannHypothesis` holds —
-  checked twice, by Lean (including a fresh replay of the Mathlib imports) and by NanoDA.
+  checked twice, by Lean (including a fresh replay of the Mathlib imports) and by nanoda.
 * The Dirichlet bridge: *if* `TopG` holds and `VWinAt ψ 401` holds for every primitive $\psi$, *then*
   RH, the half-plane theorem for every character and Dirichlet GRH in the open strip hold — checked by
   Lean at the archive pin.
