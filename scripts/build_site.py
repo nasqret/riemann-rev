@@ -16,6 +16,8 @@
     _site/digests/editions/             every published edition of a note, named by its SHA-256
     _site/blueprint/atlas-blueprint.pdf the illustrated blueprint
     _site/book/                         the Jupyter Book (book/_build/html)
+    _site/city/                         the metropolis of the proof: Lean's work on the condensed edition as a map,
+                                        with a guided tour and the cost of the check (scripts/import_city.py)
 
 Nothing is typed by hand: counts, the status line and its time come from the model. The script
 fails if a relative link of the home page or of the atlas does not resolve inside the site, or if a
@@ -80,6 +82,17 @@ h1 em { font-style:normal; background:linear-gradient(90deg,#fde68a,#fbbf24 55%,
   background:var(--accent); color:#fff; border:1px solid transparent; }
 .btn.ghost { background:rgba(255,255,255,.06); border-color:rgba(255,255,255,.18); color:#e2e8f0; }
 .btn:hover { text-decoration:none; filter:brightness(1.1); }
+.btn.gold { background:#e8b84f; color:#0b1410; }
+.city { display:grid; grid-template-columns:minmax(0,1.15fr) minmax(0,1fr); gap:30px; align-items:center; margin:34px 0 8px;
+  padding:24px; border-radius:16px; background:var(--night); color:#cbd5e1; }
+.city figure { margin:0; } .city figure a { display:block; border-radius:12px; overflow:hidden; border:1px solid rgba(255,255,255,.16); }
+.city img { display:block; width:100%; height:auto; }
+.city .label { color:#e8b84f; } .city h2 { color:#fff; margin:6px 0 10px; font-size:1.6rem; }
+.city p { margin:0 0 14px; font-size:.95rem; line-height:1.6; } .city p b { color:#fff; }
+.city dl { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin:0 0 18px; }
+.city dl div { background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.12); border-radius:10px; padding:8px 10px; }
+.city dt { font-size:1.15rem; font-weight:700; color:#fff; } .city dd { margin:2px 0 0; font-size:.76rem; color:#94a3b8; line-height:1.35; }
+@media (max-width:900px) { .city { grid-template-columns:minmax(0,1fr); } }
 .note { margin:34px 0 8px; padding:16px 20px; border-left:4px solid var(--est); background:#f5f3ff;
   border-radius:0 12px 12px 0; color:#2e1065; font-size:.96rem; }
 h2 { color:var(--heading); font-size:1.35rem; margin:44px 0 8px; letter-spacing:-.01em; }
@@ -442,6 +455,41 @@ def writeup_page() -> str:
 
 SCREEN = ROOT / "assets" / "screens" / "reading-mode.webp"      # taken by a script outside the build (Chrome, DevTools)
 SCREEN_JSON = ROOT / "assets" / "screens" / "reading-mode.json"
+CITY = ROOT / "city"                                             # scripts/import_city.py
+CITY_SCREEN = ROOT / "assets" / "screens" / "city.webp"         # the map of the city page, taken outside the build
+CITY_JSON = ROOT / "assets" / "screens" / "city.json"
+
+
+def city_band() -> tuple[str, str]:
+    """(the button for the hero, the band below it) for the metropolis of the proof, when city/ has been imported.
+    Every number comes from city/PROVENANCE.json, which scripts/import_city.py computes from the page's data."""
+    if not ((CITY / "index.html").is_file() and CITY_SCREEN.is_file() and CITY_JSON.is_file()):
+        return "", ""
+    sm = load("city/PROVENANCE.json")["summary"]
+    sj = json.loads(CITY_JSON.read_text(encoding="utf-8"))
+    mins, secs = divmod(sm["wall_s"], 60)
+    tiles = [(f"{sm['core_ms'] / 3.6e6:.2f} h", "of one core’s work on the commands"),
+             (f"{mins} min {secs} s", f"on one node, {sm['at_a_time']} modules at a time"),
+             (f"{sm['allocations'] / 1e9:.1f} billion", "memory allocations, Lean’s unit of work")]
+    dl = "".join(f"<div><dt>{esc(a)}</dt><dd>{esc(b)}</dd></div>" for a, b in tiles)
+    button = '<a class="btn gold" href="city/">The proof as a city</a>'
+    band = f"""  <section class="city" aria-labelledby="city">
+    <figure><a href="city/"><img src="assets/screens/{esc(CITY_SCREEN.name)}" width="{sj['width']}" height="{sj['height']}"
+      loading="lazy" alt="The map of Lean's work on the condensed edition: districts are modules, coloured by what Lean was doing"></a></figure>
+    <div>
+      <div class="label">A visual companion · mock-up</div>
+      <h2 id="city">The metropolis of the proof</h2>
+      <p>Every pixel is a piece of the work that Lean did to check the condensed edition: <b>{sm['modules']:,} modules</b>,
+      {sm['declarations']:,} declarations and {sm['lines']:,} lines, laid out along a Hilbert curve. A guided tour explains
+      step by step what the picture shows, how Lean checks a proof, how this proof is built, and where the time goes,
+      line by line, with the machine and the commands that were run.</p>
+      <dl>{dl}</dl>
+      <div class="cta"><a class="btn gold" href="city/?tour=1">Start the guided tour</a>
+      <a class="btn ghost" href="city/">Open the map</a> <a class="btn ghost" href="city/pl.html" hreflang="pl">Po polsku</a></div>
+    </div>
+  </section>
+"""
+    return button, band
 
 
 def hero_curve() -> tuple[str, str]:
@@ -490,6 +538,7 @@ def home(has_book: bool) -> str:
     ed, eday = cur["edition"], cur["date"]
     st = lambda *paths: stamp(*paths, edition=ed, date=eday)                                               # noqa: E731
     curve, curve_caption = hero_curve()
+    city_button, city_html = city_band()
     n_eds = len(eds["editions"]) + (0 if cur.get("commit") else 1)
     first = eds["editions"][0]["date"] if eds["editions"] else eday
     parts = roman_pages(man)
@@ -640,7 +689,8 @@ def home(has_book: bool) -> str:
       <div class="cta"><a class="btn" href="writeup/browse/">Browse the proof</a>
       <a class="btn ghost" href="writeup/handout.pdf">The handout (PDF)</a>
       {'<a class="btn ghost" href="writeup/' + esc(reading["file"]) + '">The reading edition (PDF)</a>' if reading else ''}
-      <a class="btn ghost" href="writeup/#editions">Every edition</a></div>
+      <a class="btn ghost" href="writeup/#editions">Every edition</a>
+      {city_button}</div>
     </div>
     {shot}
   </div>
@@ -650,7 +700,7 @@ def home(has_book: bool) -> str:
   refereed it. The formal proof it reads is a claim: its authors report that Lean's kernel accepts the five final
   theorems with the three standard axioms. Nothing here says that the Riemann hypothesis is proved, and this is not an
   official companion to the announcement.</p>
-  <h2 id="read">Read the proof</h2>
+{city_html}  <h2 id="read">Read the proof</h2>
   <p class="stampline">{st("writeup")}</p>
   <div class="grid">
 {card_html}
@@ -749,6 +799,11 @@ def main() -> int:
     if SCREEN.is_file():
         (OUT / "assets" / "screens").mkdir(parents=True)
         shutil.copy2(SCREEN, OUT / "assets" / "screens" / SCREEN.name)
+    if (CITY / "index.html").is_file():                 # the metropolis of the proof (scripts/import_city.py)
+        shutil.copytree(CITY, OUT / "city")
+        if CITY_SCREEN.is_file():
+            (OUT / "assets" / "screens").mkdir(parents=True, exist_ok=True)
+            shutil.copy2(CITY_SCREEN, OUT / "assets" / "screens" / CITY_SCREEN.name)
     (OUT / "digests" / "editions").mkdir(exist_ok=True)
     for slug in ("tower-bound", "local-nilpotence", "layer-descent"):
         shutil.copy2(ROOT / f"digests/{slug}/{slug}.pdf", OUT / "digests" / f"{slug}.pdf")
@@ -767,6 +822,9 @@ def main() -> int:
                        if 'class="output stderr' in p.read_text(encoding="utf-8"))
     broken = (relative_links(OUT / "index.html") + relative_links(OUT / "atlas" / "index.html")
               + relative_links(OUT / "writeup" / "index.html"))
+    for page in ("city/index.html", "city/pl.html"):
+        if (OUT / page).is_file():
+            broken += relative_links(OUT / page)
     if not has_book:        # the link to the book is expected to be open until the book is built
         broken = [b for b in broken if "book/" not in b]
     files = [p for p in OUT.rglob("*") if p.is_file()]

@@ -1,0 +1,481 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>The metropolis of a proof: Lean checks the whole grh-compact edition</title>
+<meta name="description" content="Every pixel is a piece of the work Lean did while checking grh-compact, the condensed Lean edition of the announced proof of the Riemann hypothesis: an interactive map with a guided tour, diagrams of how Lean checks a proof, and the cost of the check line by line.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230B1410'/><text x='50' y='72' text-anchor='middle' font-size='66' font-family='Georgia,serif' fill='%23E0B040'>ζ</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/juliamono.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/aplety.css">
+<link rel="stylesheet" href="assets/css/miasto-rh.css">
+<link rel="stylesheet" href="assets/css/miasto-rh-strona.css">
+<script src="assets/js/aplety.js"></script>
+</head>
+<body class="aplet">
+<header class="ap-top">
+  <a href="../index.html">← riemann-rev: the announced proof, read as mathematics</a>
+  <a href="pl.html" hreflang="pl" lang="pl">Polski</a>
+  <span class="ap-gap"></span>
+  <button type="button" class="ap-theme" aria-pressed="false"><i aria-hidden="true"></i><span>Dark theme</span></button>
+</header>
+
+<main class="ap md-main" id="main">
+  <section class="mr-hero" id="mr-hero">
+    <div>
+      <p class="ap-part" id="mr-czesc">riemann-rev · a visual companion · mock-up</p>
+      <h1>The metropolis of a proof: Lean checks the whole grh-compact edition</h1>
+      <p class="ap-lead">This is what it looks like when the Lean proof assistant checks a large formal proof. The map shows
+        the work Lean did on grh-compact, the condensed Lean edition of the announced proof of the Riemann hypothesis:
+        <span data-md="moduly"></span> modules, <span data-md="deklaracje"></span> declarations,
+        <span data-md="wiersze"></span> lines. Each pixel is a small piece of that work, and its colour says what Lean
+        was doing. A district is a module, a block is a declaration, and a building is a tactic or a call inside it.</p>
+      <p class="ap-claim" id="mr-status"><b>Status.</b> The proof of the Riemann hypothesis is <b>announced</b> and
+        <b>checked by machines</b>, but <b>not refereed</b>. This page shows how much work it takes Lean to check one
+        edition of the code. It shows neither the mathematics nor a verdict on the proof.</p>
+      <div class="mr-akcje">
+        <button type="button" class="mr-btn go" data-przewodnik><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg>Guided tour, step by step</button>
+        <a class="mr-btn" href="#md">Go to the map</a>
+        <a class="mr-btn" href="#koszt">How long it took</a>
+      </div>
+    </div>
+    <div class="mr-liczby" role="list" aria-label="Key figures">
+      <div class="mr-l" role="listitem"><b data-k="czas1"></b><span>of one core’s work on the commands (<span data-k="czas1s"></span>), plus <span data-k="importy"></span> loading imports</span></div>
+      <div class="mr-l" role="listitem"><b data-k="sciana"></b><span>on one node of a computing cluster, <span data-k="naraz"></span> modules at a time</span></div>
+      <div class="mr-l" role="listitem"><b data-md="przydzialy"></b><span>memory allocations: the unit in which Lean counts work</span></div>
+      <div class="mr-l" role="listitem"><b data-md="polecenia"></b><span>commands in <span data-md="moduly"></span> modules, with <span data-md="wezlyPelne"></span> recorded steps</span></div>
+      <div class="mr-l" role="listitem"><b data-md="dop"></b><span>of the work is <b>matching</b>: are two expressions equal up to computation?</span></div>
+      <div class="mr-l" role="listitem"><b data-md="jad"></b><span>of the work is the <b>kernel</b>, the independent check that has the final word</span></div>
+    </div>
+  </section>
+
+  <nav aria-label="On this page"><ul class="mr-spis">
+    <li><a href="#md">The map</a></li><li><a href="#jak-czytac">What the map shows</a></li><li><a href="#lean">How Lean checks a proof</a></li>
+    <li><a href="#wydanie">How this proof is built</a></li><li><a href="#anatomia">Cards, panels and colours</a></li>
+    <li><a href="#koszt">How long, on what machine</a></li><li><a href="#wiersze">Line by line</a></li><li><a href="#metoda">Measured and arranged</a></li>
+    <li><a href="#slownik">Glossary</a></li><li><a href="#sterowanie">Controls</a></li>
+  </ul></nav>
+
+  <section class="md" id="md" aria-label="City of the proof" data-szczegol="assets/img/miasto-rh-szczegol.png">
+    <div class="md-bar">
+      <button type="button" class="md-b go" id="md-graj" aria-label="Play"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg><span>Build</span></button>
+      <button type="button" class="md-b" id="md-odnowa" aria-label="Restart" title="Restart"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h2.6v15H5zM20 4.5v15L9 12z" fill="currentColor"/></svg></button>
+      <label class="md-opc" for="md-tempo">Speed</label>
+      <select class="md-tempo" id="md-tempo">
+        <option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option>
+        <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+      </select>
+      <span class="md-zegar" id="md-zegar" aria-live="off"></span>
+      <span class="md-gap"></span>
+      <div class="md-seg" id="md-tryby" role="group" aria-label="Map colours">
+        <button type="button" data-tryb="sektory" aria-pressed="true">Sectors</button>
+        <button type="button" data-tryb="wynik" aria-pressed="false">Result</button>
+        <button type="button" data-tryb="nazwa" aria-pressed="false">Name</button>
+        <button type="button" data-tryb="czas" aria-pressed="false">Time</button>
+        <button type="button" data-tryb="glebokosc" aria-pressed="false">Depth</button>
+      </div>
+      <button type="button" class="md-b" id="md-oddal" aria-label="Zoom out" title="Zoom out (−)">−</button>
+      <button type="button" class="md-b" id="md-przybliz" aria-label="Zoom in" title="Zoom in (+)">+</button>
+      <button type="button" class="md-b" id="md-calosc" title="Whole city (0)">Whole</button>
+      <label class="md-opc" title="When zoomed in, the camera follows the place where Lean is working"><input type="checkbox" id="md-sledz" checked> follow the build</label>
+      <label class="md-opc"><input type="checkbox" id="md-stopuj"> pause under the cursor</label>
+    </div>
+
+    <div class="md-grid">
+      <div class="md-mapa" id="md-mapa" tabindex="0" role="application"
+        aria-label="Map of Lean's work. The wheel or the plus and minus buttons zoom, dragging pans, a click stops and shows the step, Shift with dragging selects an area, space pauses.">
+        <canvas id="md-plotno"></canvas>
+        <div class="md-okruchy" id="md-okruchy"></div>
+        <div class="md-pod" id="md-pod"></div>
+        <div class="md-mini" id="md-mini" hidden><canvas id="md-mini-plotno" width="248" height="248"></canvas></div>
+        <div class="md-dymek" id="md-dymek" hidden></div>
+        <div class="md-wskazowka" id="md-wskazowka">Click the map to zoom with the wheel (or hold Ctrl)</div>
+      </div>
+      <aside class="md-bok" aria-label="Inspector">
+        <div class="md-bok-top"><h2 id="md-bok-tytul">Now</h2><button type="button" class="md-b" id="md-wroc" hidden>× back</button></div>
+        <div class="md-tabs" role="tablist">
+          <button type="button" role="tab" id="md-tab-lean" aria-selected="true" aria-controls="md-insp">Lean</button>
+          <button type="button" role="tab" id="md-tab-ludzku" aria-selected="false" aria-controls="md-insp">In plain words</button>
+        </div>
+        <div class="md-insp" id="md-insp" role="tabpanel"></div>
+      </aside>
+    </div>
+
+    <div class="md-os" id="md-os">
+      <canvas id="md-os-plotno" tabindex="0" role="slider" aria-label="Time axis: drag to scrub" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+      <div class="md-dymek" id="md-os-dymek" hidden></div>
+    </div>
+
+    <div class="md-dol">
+      <div class="md-kod">
+        <div class="md-kod-top"><h2 id="md-kod-tytul">Module</h2><span id="md-kod-pod">declarations of the module Lean is working on; a click shows the declaration on the map, Shift with a click pins it</span></div>
+        <div class="md-wiersze" id="md-wiersze"></div>
+      </div>
+      <div class="md-leg">
+        <div class="md-leg-top"><h2 id="md-leg-tytul">Legend</h2><span id="md-leg-pod"></span></div>
+        <div class="md-legc" id="md-leg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 -->
+  <section class="mr-sec" id="jak-czytac">
+    <h2><span class="nr">1 · Reading the map</span>What the map shows</h2>
+    <div class="mr-dwa">
+      <div class="mr-txt">
+        <p><b>Work, not space.</b> Lean measures its own work in <b>memory allocations</b> (Lean calls them
+          <i>heartbeats</i>; the limit <code>maxHeartbeats</code> counts them in thousands). Checking the whole edition took
+          <span data-md="przydzialy"></span> allocations, which is <span data-k="czas1"></span> of one core’s work on the
+          commands of the modules. The map lays these allocations out in the order the work happened. The square has
+          <span data-md="komorki"></span> cells, so one cell is on average <span data-k="komorka"></span> allocations,
+          about <span data-k="komorkaMs"></span> of work.</p>
+        <p><b>A curve that fills the square.</b> The order is the order of a <b>Hilbert curve</b>. It visits every
+          cell once, and moments of work that are close in time land in cells that are close on the map. A piece of work
+          of any size, from a whole module to one comparison, therefore becomes one compact patch, not a stripe.</p>
+        <p><b>Modules in import order.</b> Each module stands after every module it imports, with ties broken
+          alphabetically so that directories stay together. This is the order one core would follow if it checked the
+          edition alone. The real run checked <span data-k="naraz"></span> modules at once (section 5).</p>
+      </div>
+      <figure class="mr-fig"><div data-rys="hilbert"></div>
+        <figcaption class="mr-cap">A Hilbert curve at four resolutions. The coloured areas show one sequence of work
+          split into three modules: each module stays one compact region. The map uses
+          2<sup>11</sup> × 2<sup>11</sup> cells. ● marks the start, ○ the end.</figcaption></figure>
+    </div>
+    <div class="mr-dwa">
+      <figure class="mr-fig"><div data-rys="zagniezdzenie"></div>
+        <figcaption class="mr-cap">How work nests: one module (the square), its commands (blocks, thick streets) and
+          their steps (buildings, thin streets). This is a schematic drawing with made-up sizes. The real map draws the
+          same structure from data.</figcaption></figure>
+      <div class="mr-txt">
+        <p><b>Districts, blocks, buildings.</b> A <b>district</b> is a module, one file of the edition. A
+          <b>block</b> is one command of the file, usually one declaration: a definition, or a theorem with its proof. A
+          <b>building</b> is one step of Lean’s work inside it, such as a tactic, an expression, an equality test or an
+          instance search. Steps nest inside steps; the <b>streets</b> between cells are the boundaries between them.</p>
+        <p><b>Zooming in.</b> From afar you see districts with their names and shares of the work. Closer up, the
+          blocks of declarations appear. Closer still, you see tactics with their line and goal. Inside the buildings is
+          Lean’s own trace, for example <code>[Meta.isDefEq] ✅️ a =?= b</code>. Only steps of at least
+          <span data-md="ciecie"></span> allocations keep their text. A separate image of the full record
+          (<span data-md="szczegolKiB"></span> KiB) draws the smaller ones: for every cell it gives the class, the
+          result, the depth and the boundaries of the deepest step that occupies it.</p>
+        <p class="mr-uwaga">During playback, time slows down where you are looking: when zoomed in, the clock runs
+          slower so that the work stays visible.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="mr-sec" id="lean">
+    <h2><span class="nr">2 · Lean</span>How Lean checks a proof</h2>
+    <p>Lean reads a file one <b>command</b> at a time. For a declaration such as
+      <code>theorem name (arguments) : statement := proof</code>, the <b>elaborator</b> turns the text into a
+      <b>proof term</b>. The proof is often written with <b>tactics</b> such as <code>simp</code>, <code>rw</code>,
+      <code>exact</code> or <code>grind</code>. The proof term is a complete expression in Lean’s type theory, with
+      every lemma applied to its arguments and nothing left implicit. Along the way the elaborator keeps asking whether
+      two expressions are the same up to computation (<b>unification</b>, the trace class <code>Meta.isDefEq</code>).
+      It fills in holes called <b>metavariables</b> and searches the libraries for <b>type class instances</b>, for
+      example the fact that ℂ is a field. When the term is ready, the <b>kernel</b>, a small separate program, checks it
+      from scratch. Only the kernel’s verdict counts. The elaborator may use any heuristic it likes, but if it builds a
+      wrong term, the kernel rejects it.</p>
+    <figure class="mr-fig"><div data-rys="lean"></div></figure>
+    <p>The colours of the map follow these stages. <b>Matching</b> (blue) is the largest sector at
+      <span data-md="dop"></span> of the work. In a proof of this size, deciding whether a lemma fits a goal is most of
+      the effort. <b>Building</b> (orange), the tactics and expressions themselves, takes <span data-md="bud"></span>.
+      The <b>kernel</b> (teal) takes <span data-md="jad"></span>. A step whose comparison failed, or a search branch
+      that led nowhere, is an <b>abandoned attempt</b>. Such attempts are <span data-md="zle"></span> of all the work
+      (the Result mode shows them in red).</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="mr-sec" id="wydanie">
+    <h2><span class="nr">3 · The edition</span>How this proof is built</h2>
+    <div class="mr-dwa">
+      <div class="mr-txt">
+        <p>The edition grh-compact (25 November 2026) states the Riemann hypothesis and the generalized Riemann
+          hypothesis for Dirichlet characters in Lean, with proofs that Lean accepts. It contains the same proof as the one announced on
+          20 November 2026, written much more concisely. Its <span data-md="moduly"></span> files form four
+          libraries:</p>
+        <ul>
+          <li><b>Lib</b> holds the classical mathematics the proof uses. Its directories include
+            <code>Lib.Shimura</code>, <code>Lib.Weil</code>, <code>Lib.DiscreteSeries</code>,
+            <code>Lib.Cohomology</code>, <code>Lib.Adelic</code>, <code>Lib.GaloisRep</code> and
+            <code>Lib.PadicHodge</code>.</li>
+          <li><b>New</b> is the new argument. Its directories include <code>New.Filling</code>,
+            <code>New.Exchange</code>, <code>New.Selmer</code>, <code>New.Rows</code> and <code>New.Seesaw</code>.</li>
+          <li><b>Statements</b> states the theorems, and <b>Main</b> assembles them.</li>
+        </ul>
+        <p>Below everything is <b>Mathlib</b>, the community library of formalized mathematics. Lean loads its
+          compiled form (<code>.olean</code> files) with the imports. Loading imports is not on the map; it took
+          <span data-k="importy"></span> in total, on average <span data-k="sredniImport"></span> per module.</p>
+      </div>
+      <figure class="mr-fig"><div data-rys="architektura"></div>
+        <figcaption class="mr-cap">The libraries of the edition and the imports between them, counted from the
+          <code>import</code> lines of the source files at the pinned commit. Bars: the share of each library in
+          modules, lines and checking time.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="mr-sec" id="anatomia">
+    <h2><span class="nr">4 · Anatomy</span>What the cards, panels and colours mean</h2>
+    <p>Everything on the map is drawn from Lean’s record. The examples below are copies of the map’s elements. The step
+      card is a real step of the edition, taken from the data.</p>
+    <div class="an" data-rys="anatomia">
+      <div class="an-k">
+        <h4>Step card (zoomed in)</h4>
+        <div class="an-card" data-an="kolor">
+          <div class="h"><span class="an-n">1</span><span data-an="klasa"></span> <span data-an="wynik"></span> <span data-an="tekst"></span></div>
+          <div class="o"><span class="an-n">2</span><span data-an="sektor"></span>: <span data-an="ludzku"></span></div>
+          <div class="m"><span class="an-n">3</span><span data-an="koszt"></span></div>
+        </div>
+        <ul class="an-lista">
+          <li><span class="an-n">1</span><span>The <b>class</b> of the trace node in brackets, the <b>result</b>, and Lean’s own text. ✅️ means the
+            comparison succeeded, ❌️ that it failed and the attempt was abandoned, 💥️ an exception.</span></li>
+          <li><span class="an-n">2</span><span>The <b>sector</b> (the colour of the left edge) and what this class of work means in plain words.</span></li>
+          <li><span class="an-n">3</span><span>The <b>cost</b>: allocations, and time, which is measured per command and split inside it in proportion to allocations.</span></li>
+        </ul>
+        <p>This step is part of the declaration <code data-an="dekl"></code> in the module <code data-an="modul"></code>.
+          <span data-an-porzucona hidden></span> <button type="button" class="mr-pokaz">show on the map</button></p>
+      </div>
+      <div class="an-k">
+        <h4>District and block labels</h4>
+        <div class="an-card" style="--c:#e8b84f"><div class="h" data-an="dzielnica"></div><div class="m" data-an="dzielnicaUdzial"></div></div>
+        <p>From afar, <b>districts</b> carry the module name (without <code>Lib.</code> or <code>New.</code>) and its share
+          of the work. This one is the most expensive module. Closer up, <b>blocks</b> carry the declaration name. The
+          thick lines are module boundaries.</p>
+        <h4 style="margin-top:1rem">A step below the text threshold</h4>
+        <div class="an-card" style="--c:#338ced"><div class="h">[Meta.isDefEq]</div><div class="o">Matching: are these two expressions the same …</div><div class="m" data-an="poziom"></div></div>
+        <p>Steps too small to keep their text come from the full-record image: the card gives their class, their depth
+          (<b>level</b>), and the result if it was not a success.</p>
+      </div>
+      <div class="an-k">
+        <h4>Colour modes</h4>
+        <ul class="an-lista">
+          <li><span><b>Sectors</b>: what Lean was doing. <span class="an-sw" style="background:#338ced"></span>matching,
+            <span class="an-sw" style="background:#e76624"></span>building, <span class="an-sw" style="background:#00a888"></span>kernel,
+            <span class="an-sw" style="background:#a2abbd"></span>compiler, <span class="an-sw" style="background:#5d667a"></span>untraced.</span></li>
+          <li><span><b>Result</b>: green for work that stayed in the proof, red for abandoned attempts, orange for exceptions.</span></li>
+          <li><span><b>Name</b>: the work of one tactic or one constant, for example <code>simp</code> or <code>Classical.choice</code>.</span></li>
+          <li><span><b>Time</b>: when the work happened during the check, if one core did everything.</span></li>
+          <li><span><b>Depth</b>: how deeply the step is nested, on an equal-area scale (each colour band covers the same amount of work).</span></li>
+        </ul>
+        <p><b>Hatched</b> areas are the <span data-md="ponownie"></span> commands that were checked a second time without
+          the profiler (section 7). Their cost is measured, but nothing is known about their inside.</p>
+      </div>
+      <div class="an-k">
+        <h4>Panels around the map</h4>
+        <ul class="an-lista">
+          <li><span><b>Inspector</b> (right): <i>Now</i> during playback, <i>Step</i> after a click and <i>Area</i> after Shift-drag. The
+            <i>Lean</i> tab shows the trace, the class, the Lean function and its place in Lean’s source. The <i>In plain words</i> tab
+            explains the same without jargon.</span></li>
+          <li><span><b>Module panel</b> (below): the declarations of the current module with their cost, and a link to the file on
+            GitHub at the pinned commit.</span></li>
+          <li><span><b>Time axis</b>: playback as if one core did everything. Its curves count the modules and declarations already checked.</span></li>
+          <li><span><b>Legend</b>: the colours of the current mode with their shares. Hovering a row isolates it on the map, and a
+            click keeps the isolation.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 (cost) -->
+  <section class="mr-sec" id="koszt">
+    <h2><span class="nr">5 · The run</span>How long it took, and on what machine</h2>
+    <p>All numbers on this page come from one recording of the edition, made on <span data-k="dzien"></span> on one node
+      of a computing cluster. Nothing was compiled again for this page.</p>
+    <div class="mr-dwa">
+      <dl class="mr-dane">
+        <dt>Machine</dt><dd><span data-k="gniazda"></span> × <span data-k="cpuModel"></span>: <span data-k="rdzenie"></span>
+          cores, <span data-k="watki"></span> thread per core, up to <span data-k="ghz"></span>, L3 cache <span data-k="l3"></span>,
+          <span data-k="numa"></span> NUMA nodes; <span data-k="ram"></span> of memory.
+          <br><small>The CPU model was read with <code>lscpu</code> on a node of the same partition with the same processor
+          layout, because the recording’s node was busy at the time. Cores and memory of the recording’s node come from the scheduler.</small></dd>
+        <dt>Job</dt><dd><span data-k="rdzenieZad"></span> cores allocated, <span data-k="naraz"></span> modules at a time;
+          <span data-k="sciana"></span> from start to end (<span data-k="start"></span>–<span data-k="koniec"></span>).
+          Before starting, Lean and all compiled libraries (<span data-k="kopiaGB"></span>) were copied into the node’s
+          memory, which took <span data-k="kopia"></span>.</dd>
+        <dt>Second job</dt><dd>re-recording of <span data-k="dogrywka"></span> modules with a third attempt (section 7):
+          <span data-k="dogrywkaSciana"></span>, <span data-k="dogrywkaNaraz"></span> at a time.</dd>
+        <dt>Probe</dt><dd><span data-k="probaModuly"></span> modules compiled as in a build and in one thread, to compare: <span data-k="proba"></span> on
+          <span data-k="probaRdzenie"></span> cores.</dd>
+        <dt>Software</dt><dd>Lean <span data-k="lean"></span> (<span data-k="leanPlatforma"></span>, commit <code data-k="leanCommit"></code>),
+          Mathlib <code data-k="mathlib"></code>, grh-compact <code data-k="commit"></code>.</dd>
+        <dt>Work</dt><dd><b data-k="czas1"></b> of one core on the commands (<span data-k="czas1s"></span>);
+          <span data-k="importy"></span> loading imports; <span data-k="narzut"></span> of recording overhead (writing the trace);
+          all processes together <b data-k="procesy"></b>. With <span data-k="naraz"></span> modules at a time the modules took
+          <span data-k="scianaModuly"></span>, a speed-up of <span data-k="przyspieszenie"></span>. The longest module,
+          <code data-k="najdluzszy"></code>, took <span data-k="najdluzszyCzas"></span>.</dd>
+      </dl>
+      <figure class="mr-fig"><div data-rys="przebieg"></div></figure>
+    </div>
+    <h3>What was run</h3>
+    <p>Every module ran as its own process. The batch script starts the processes, <span data-k="naraz"></span> at a
+      time, and each process runs Lean on our recorder program. These lines are quoted from the job scripts:</p>
+    <pre class="mr-kod" data-kod="polecenia"></pre>
+    <p><code>lean --run MiastoRH.lean</code> runs the recorder, a Lean program, inside Lean. It loads the module’s imports
+      from the finished build of the edition. It then elaborates every command with the build’s options from
+      <code>lakefile.toml</code>, quoted below. The profiler is on (steps from <span data-md="prog"></span> allocations,
+      their text from <span data-md="progT"></span>), and elaboration runs in one thread (<code>Elab.async false</code>),
+      so that all the work of a command is counted by one counter. For every command the recorder writes the allocations,
+      the time and the trace as JSON.</p>
+    <pre class="mr-kod" data-kod="lake"></pre>
+    <p class="mr-uwaga"><b>This is not a build time.</b> It is the time of a recording: the profiler is on, each module is
+      checked on its own from finished imports, and <span data-k="naraz"></span> modules share one node. A normal
+      parallel build of the edition from scratch (<code>lake build</code>) was not timed here.</p>
+    <figure class="mr-fig"><div data-rys="potok"></div>
+      <figcaption class="mr-cap">From the source to this page: the recording on the cluster, then the generator
+        (<code>scripts/lean_miasto_rh.py</code>, <code>scripts/lean_miasto_rh_koszt.py</code>), which lays the work out
+        and computes every number shown here.</figcaption></figure>
+  </section>
+
+  <!-- 6 (lines) -->
+  <section class="mr-sec" id="wiersze">
+    <h2><span class="nr">6 · Line by line</span>Where the time goes</h2>
+    <p><b>How we assign time to lines.</b> Lean’s profiler records which command a step belongs to, but not its line.
+      Lean’s info tree records where every tactic starts. We match each recorded tactic step to its entry there (same
+      kind of syntax, same beginning of text) and count the work inside it toward the tactic’s first line. Work outside
+      tactics counts toward the first line of the declaration: the statement, term-mode proofs, the kernel check, and
+      the commands checked without the profiler. That is <span data-k="naGlownym"></span> of the time.</p>
+    <p>Of the <span data-k="wierszeWszystkie"></span> lines, <span data-k="wierszeZPraca"></span> carry recorded work
+      (<span data-k="wierszeZPracaProc"></span>). The rest are comments, blank lines, and lines whose work belongs to
+      another line. The time is very concentrated. Half of it goes to <b data-k="w50"></b> lines
+      (<span data-k="w50proc"></span> of all lines), 90% to <span data-k="w90"></span> lines, and the 10 most expensive
+      lines alone take <span data-k="top10"></span>.</p>
+    <div class="ch-dwa">
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="krzywa"></div>
+        <figcaption class="mr-cap">Cumulative share of the time against the number of the most expensive lines. Hover to
+          read off any point.</figcaption></figure>
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="kosze"></div>
+        <figcaption class="mr-cap">Lines grouped by their time. Left: how many lines fall in each group. Right: how much time
+          they take together. The few lines over 10 s weigh as much as thousands of fast ones.</figcaption></figure>
+    </div>
+    <h3 id="mr-najdrozsze-t">The most expensive lines</h3>
+    <figure class="mr-fig" id="mr-najdrozsze"><div data-rys="najdrozsze"></div>
+      <figcaption class="mr-cap">Each line is quoted from the edition at the pinned commit; the link opens it on GitHub.
+        “What Lean does there” names the innermost tactic that owns most of the line’s time and the trace class that
+        dominates inside it. “Show” flies the map to the place.</figcaption></figure>
+    <div class="ch-dwa">
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="taktyki"></div>
+        <figcaption class="mr-cap">Time by tactic. Every step counts toward the innermost tactic above it, so nested tactics are
+          not counted twice. <code>rw</code> expands into <code>rewrite</code>, which is where its work is recorded.</figcaption></figure>
+      <figure class="mr-fig"><div data-rys="deklaracje"></div>
+        <figcaption class="mr-cap">The most expensive declarations: the time of their commands, with links to their lines.</figcaption></figure>
+    </div>
+    <div class="ch-dwa">
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="moduly"></div>
+        <figcaption class="mr-cap">Every module: lines and checking time, both on log scales. Long files are not always
+          slow. A few short files contain one hard step.</figcaption></figure>
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="katalogi"></div>
+        <figcaption class="mr-cap">Directories by checking time, with the number of modules in each.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 7 (method) -->
+  <section class="mr-sec" id="metoda">
+    <h2><span class="nr">7 · Method</span>What was measured and what we arranged</h2>
+    <p>Lean <span data-md="lean"></span> checked each of the <span data-md="moduly"></span> modules again, after loading its
+      imports from the finished build of the edition. For each of the <span data-md="polecenia"></span> commands, the
+      recorder measured the allocations and the time. Inside a command, the profiler recorded every step longer than
+      <span data-md="prog"></span> allocations, <span data-md="wezlyPelne"></span> steps in total. The text of a step
+      (printing expressions costs more than checking them) was kept for steps from <span data-md="progT"></span>
+      allocations. To keep the page small, only steps from <span data-md="ciecie"></span> allocations get their own
+      building with text. The full-record image draws the smaller ones, and the shares of sectors and results are
+      computed from the full record. Time inside a command is split in proportion to allocations.</p>
+    <p>The profiler itself allocates memory, and Lean’s limits, such as the limit on type class search, count
+      allocations. Under the profiler, a search close to its limit can therefore go over it. When a command fails under
+      the profiler, the recorder checks it a second time from the same state without the profiler. There were
+      <span data-md="ponownie"></span> such commands. Their allocations and time are measured, but they have no steps
+      inside; on the map they are hatched.</p>
+    <figure class="mr-fig"><div data-rys="proby"></div>
+      <figcaption class="mr-cap">Up to three attempts per command. Each new attempt starts again from the state Lean was in
+        before the command, and the record keeps the last attempt (<code>lean/MiastoRH.lean</code>).</figcaption></figure>
+    <p>Elaboration in one thread is also not exactly what a normal build does. In a build, Lean first fixes the statement
+      of a theorem and then elaborates the proof in a separate thread. When a command still fails without the profiler,
+      the recorder checks it a third time the way a build does (<span data-md="wTleOpis"></span>). Its time is then
+      measured, and its allocations are estimated from the time at the module’s average rate. Estimated allocations are
+      <span data-md="oszacowane"></span> of the total.</p>
+    <p class="ap-claim k"><b>Computed by Lean, arranged by us.</b> Lean computed the traces and their texts, the
+      allocations, the command times, the goals and the tactics. <span data-md="werdykt"></span> The layout on the map,
+      the “one core” order, the colours, the pruning, the split of time inside a command, the assignment of time to lines
+      and the plain-language descriptions are ours.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="mr-sec" id="slownik">
+    <h2><span class="nr">8 · Words</span>Glossary</h2>
+    <dl class="mr-slow">
+      <div><dt>allocation (heartbeat)</dt><dd>One small memory allocation by Lean; Lean counts its work in them. Limits
+        such as <code>maxHeartbeats</code> are measured in thousands of allocations.</dd></div>
+      <div><dt>command</dt><dd>One top-level item of a file: <code>theorem</code>, <code>def</code>,
+        <code>instance</code>, <code>open</code>, <code>namespace</code> and so on. Lean checks a file command by command.</dd></div>
+      <div><dt>declaration</dt><dd>A named definition or theorem added to Lean’s environment by a command.</dd></div>
+      <div><dt>elaborator</dt><dd>The part of Lean that turns what we write (with implicit arguments, notation and
+        tactics) into fully explicit terms.</dd></div>
+      <div><dt>term, proof term</dt><dd>An expression of Lean’s type theory. A proof of a statement is a term whose type
+        is that statement.</dd></div>
+      <div><dt>tactic</dt><dd>An instruction that transforms the current goal, such as <code>simp</code>,
+        <code>rw</code>, <code>exact</code> or <code>grind</code>. A tactic proof is a script that builds the proof term.</dd></div>
+      <div><dt>goal</dt><dd>What remains to be proved at a point of a tactic proof: hypotheses above the line, the claim
+        after <code>⊢</code>.</dd></div>
+      <div><dt>metavariable</dt><dd>A hole in a term that Lean fills in later, for example an argument it can infer.</dd></div>
+      <div><dt>unification (<code>isDefEq</code>)</dt><dd>Deciding whether two expressions are equal after unfolding
+        definitions and computing, and filling metavariables on the way.</dd></div>
+      <div><dt>type class instance</dt><dd>A registered fact about a type, such as “ℂ is a field”. Lean searches for
+        instances automatically (<code>Meta.synthInstance</code>).</dd></div>
+      <div><dt>kernel</dt><dd>A small trusted program that re-checks every finished term. Only its verdict counts.</dd></div>
+      <div><dt>module, import, <code>.olean</code></dt><dd>A module is one file. It imports other modules, which Lean
+        loads in compiled form from <code>.olean</code> files.</dd></div>
+      <div><dt>profiler, trace</dt><dd>Lean’s built-in measurement. It records a tree of steps (the trace) with their
+        cost; steps below a threshold are merged into their parent.</dd></div>
+      <div><dt>abandoned attempt</dt><dd>Work inside a step that failed (❌️), for example a comparison that did not
+        match. Lean backtracks and tries something else.</dd></div>
+      <div><dt>Hilbert curve</dt><dd>A path through all the cells of a square that keeps neighbours in the sequence close
+        in the square (D. Hilbert, 1891).</dd></div>
+      <div><dt>sector</dt><dd>Our grouping of trace classes by what Lean is doing: matching, building, kernel,
+        compiler, untraced.</dd></div>
+    </dl>
+  </section>
+
+  <!-- 9 -->
+  <section class="mr-sec" id="sterowanie">
+    <h2><span class="nr">9 · Controls</span>Using the map</h2>
+    <p>The mouse wheel (after clicking the map, or with Ctrl) or the + and − buttons zoom; dragging pans; a double click
+      zooms into a step. A click stops the playback and opens the step in the inspector; Shift with dragging asks about
+      a whole area. The time axis below the map scrubs by dragging. Keys on the map: space (play and pause), + and −,
+      0 (whole city), Esc. The guided tour can be started from the top of the page at any time; in the tour, ← and →
+      move between steps and Esc ends it.</p>
+  </section>
+
+  <section class="ap-src">
+    <h2>Sources</h2>
+    <ul>
+      <li><b>L. Sernau et al.</b>, grh-lean, condensed edition (25 November 2026), directory <code>grh-compact</code>:
+        <a href="https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact">github.com/lsernau/grh-lean</a>,
+        commit <code data-md="commit"></code>; Lean <span data-md="toolchain"></span>, Mathlib
+        <code data-md="mathlib"></code>. The same proof as the one announced by L. Alpöge on 20 November 2026, written much
+        more concisely. The quoted lines of code on this page come from this edition.</li>
+      <li><b>L. de Moura, S. Ullrich</b>, The Lean 4 Theorem Prover and Programming Language, <i>CADE-28</i>, LNCS 12699 (2021),
+        625–635; <a href="https://lean-lang.org/">lean-lang.org</a>. Recording: Lean <span data-md="lean"></span>,
+        <span data-md="data"></span>; profiler options <code>trace.profiler</code>, <code>trace.profiler.threshold</code>
+        <span data-md="prog"></span>, <code>trace.profiler.useHeartbeats</code>, <code>Elab.async false</code>.</li>
+            <li>The recorder (a Lean program run with <code>lean --run</code>), the cluster job scripts and the generators are kept in the lecture’s repository. The commands and options quoted on this page are copied from them, and every number on it is computed from the recording by the generators. The SHA-256 of every copied file is in <a href="PROVENANCE.json">PROVENANCE.json</a>.</li>
+      <li><b>D. Hilbert</b>, Über die stetige Abbildung einer Linie auf ein Flächenstück, <i>Mathematische Annalen</i> 38 (1891),
+        459–460.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="ap-foot">
+  <p>Made for the IX Stanisław Ulam lecture (Poznań, 11 December 2026) and copied into this site by <code>scripts/import_city.py</code>; the SHA-256 of every file is in <a href="PROVENANCE.json">PROVENANCE.json</a> · <a href="../index.html">home of this site</a> · <a href="pl.html" hreflang="pl" lang="pl">wersja polska</a></p>
+</footer>
+
+<script src="assets/js/lean-miasto-rh.js"></script>
+<script src="assets/js/lean-miasto-rh-koszt.js"></script>
+<script src="assets/js/miasto-dowodu.js"></script>
+<script src="assets/js/miasto-rh-strona.js"></script>
+</body>
+</html>

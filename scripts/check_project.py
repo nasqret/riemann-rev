@@ -119,6 +119,21 @@ def main() -> int:
               "the digest has unpinned links")
     else:
         warnings.append("digest not built (digests/tower-bound/tower-bound.pdf)")
+    city = ROOT / "city/PROVENANCE.json"            # the metropolis of the proof (scripts/import_city.py)
+    if city.exists():
+        prov = json.loads(city.read_text(encoding="utf-8"))
+        for row in prov["files"]:
+            f = ROOT / row["to"]
+            check(f.is_file() and hashlib.sha256(f.read_bytes()).hexdigest() == row["sha256"],
+                  f"{row['to']} differs from city/PROVENANCE.json: re-run scripts/import_city.py, never edit city/ by hand")
+        listed = {row["to"] for row in prov["files"]} | {"city/PROVENANCE.json"}
+        present = {p.relative_to(ROOT).as_posix() for p in (ROOT / "city").rglob("*") if p.is_file() and p.name != ".DS_Store"}
+        check(present == listed, f"city/ holds files that PROVENANCE.json does not list: {sorted(present - listed)}")
+        shot = ROOT / "assets/screens/city.json"
+        if shot.exists():
+            sj = json.loads(shot.read_text(encoding="utf-8"))
+            check(hashlib.sha256((ROOT / "assets/screens" / sj["file"]).read_bytes()).hexdigest() == sj["sha256"],
+                  "assets/screens/city.webp differs from assets/screens/city.json")
     expected = [("blueprint/atlas-blueprint.pdf", "blueprint PDF"), ("book/_build/html/index.html", "Jupyter Book")]
     if (ROOT / "scripts/build_vault.py").exists():      # the knowledge base belongs to the working copy only
         expected.append(("vault/Home.md", "Obsidian vault"))

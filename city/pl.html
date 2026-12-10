@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>Metropolia dowodu: Lean sprawdza całe wydanie grh-compact</title>
+<meta name="description" content="Każdy piksel to kawałek pracy, którą Lean wykonał przy sprawdzaniu grh-compact, skondensowanego wydania ogłoszonego dowodu hipotezy Riemanna: interaktywna mapa z przewodnikiem krok po kroku, schematy tego, jak Lean sprawdza dowód, i koszt sprawdzenia wiersz po wierszu.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%230B1410'/><text x='50' y='72' text-anchor='middle' font-size='66' font-family='Georgia,serif' fill='%23E0B040'>ζ</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/juliamono.css">
+<link rel="stylesheet" href="assets/css/tokens.css">
+<link rel="stylesheet" href="assets/css/aplety.css">
+<link rel="stylesheet" href="assets/css/miasto-rh.css">
+<link rel="stylesheet" href="assets/css/miasto-rh-strona.css">
+<script src="assets/js/aplety.js"></script>
+</head>
+<body class="aplet">
+<header class="ap-top">
+  <a href="../index.html" hreflang="en" lang="en">← riemann-rev (English)</a>
+  <a href="index.html" hreflang="en" lang="en">English version</a>
+  <span class="ap-gap"></span>
+  <button type="button" class="ap-theme" aria-pressed="false"><i aria-hidden="true"></i><span>Motyw ciemny</span></button>
+</header>
+
+<main class="ap md-main" id="main">
+  <section class="mr-hero" id="mr-hero">
+    <div>
+      <p class="ap-part" id="mr-czesc">riemann-rev · ilustracja · makieta</p>
+      <h1>Metropolia dowodu: Lean sprawdza całe wydanie grh-compact</h1>
+      <p class="ap-lead">Tak wygląda praca asystenta dowodzenia Lean, gdy sprawdza duży dowód formalny. Mapa pokazuje
+        pracę Leana nad grh-compact, skondensowanym wydaniem ogłoszonego dowodu hipotezy Riemanna, które składa się
+        z <span data-md="moduly"></span> modułów, <span data-md="deklaracje"></span> deklaracji
+        i <span data-md="wiersze"></span> wierszy. Każdy piksel to mały kawałek tej pracy, a jego kolor mówi, czym Lean się
+        wtedy zajmował. Dzielnica to moduł, kwartał to deklaracja, budynek to taktyka albo wywołanie w jej środku.</p>
+      <p class="ap-claim" id="mr-status"><b>Status.</b> Dowód hipotezy Riemanna jest <b>ogłoszony</b> i <b>sprawdzony przez
+        maszyny</b>, ale <b>niezrecenzowany</b>. Ta strona pokazuje, ile pracy kosztuje Leana sprawdzenie jednego wydania
+        kodu. Nie pokazuje treści matematycznej ani oceny dowodu.</p>
+      <div class="mr-akcje">
+        <button type="button" class="mr-btn go" data-przewodnik><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg>Przewodnik krok po kroku</button>
+        <a class="mr-btn" href="#md">Do mapy</a>
+        <a class="mr-btn" href="#koszt">Ile to trwało</a>
+      </div>
+    </div>
+    <div class="mr-liczby" role="list" aria-label="Najważniejsze liczby">
+      <div class="mr-l" role="listitem"><b data-k="czas1"></b><span>pracy jednego rdzenia nad poleceniami (<span data-k="czas1s"></span>), do tego <span data-k="importy"></span> wczytywania importów</span></div>
+      <div class="mr-l" role="listitem"><b data-k="sciana"></b><span>na jednym węźle klastra obliczeniowego, po <span data-k="narazMod"></span> naraz</span></div>
+      <div class="mr-l" role="listitem"><b data-md="przydzialy"></b><span><span data-k="przydzNoun"></span>: w tej jednostce Lean liczy pracę</span></div>
+      <div class="mr-l" role="listitem"><b data-md="polecenia"></b><span><span data-k="polecNoun"></span> w <span data-md="moduly"></span> modułach; zapisane kroki: <span data-md="wezlyPelne"></span></span></div>
+      <div class="mr-l" role="listitem"><b data-md="dop"></b><span>pracy to <b>dopasowanie</b>: czy dwa wyrażenia są równe po rachunku?</span></div>
+      <div class="mr-l" role="listitem"><b data-md="jad"></b><span>pracy to <b>jądro</b>, niezależna kontrola, która ma ostatnie słowo</span></div>
+    </div>
+  </section>
+
+  <nav aria-label="Na tej stronie"><ul class="mr-spis">
+    <li><a href="#md">Mapa</a></li><li><a href="#jak-czytac">Co pokazuje mapa</a></li><li><a href="#lean">Jak Lean sprawdza dowód</a></li>
+    <li><a href="#wydanie">Jak zbudowany jest ten dowód</a></li><li><a href="#anatomia">Karty, panele i kolory</a></li>
+    <li><a href="#koszt">Ile trwało i na czym</a></li><li><a href="#wiersze">Wiersz po wierszu</a></li><li><a href="#metoda">Co zmierzono, co ułożono</a></li>
+    <li><a href="#slownik">Słowniczek</a></li><li><a href="#sterowanie">Sterowanie</a></li>
+  </ul></nav>
+
+  <section class="md" id="md" aria-label="Miasto dowodu" data-szczegol="assets/img/miasto-rh-szczegol.png">
+    <div class="md-bar">
+      <button type="button" class="md-b go" id="md-graj" aria-label="Odtwarzaj"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15L19.5 12z" fill="currentColor"/></svg><span>Buduj</span></button>
+      <button type="button" class="md-b" id="md-odnowa" aria-label="Od nowa" title="Od nowa"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4.5h2.6v15H5zM20 4.5v15L9 12z" fill="currentColor"/></svg></button>
+      <label class="md-opc" for="md-tempo">Tempo</label>
+      <select class="md-tempo" id="md-tempo">
+        <option value="0.25">0,25×</option><option value="0.5">0,5×</option><option value="1" selected>1×</option>
+        <option value="2">2×</option><option value="4">4×</option><option value="8">8×</option>
+      </select>
+      <span class="md-zegar" id="md-zegar" aria-live="off"></span>
+      <span class="md-gap"></span>
+      <div class="md-seg" id="md-tryby" role="group" aria-label="Kolory mapy">
+        <button type="button" data-tryb="sektory" aria-pressed="true">Sektory</button>
+        <button type="button" data-tryb="wynik" aria-pressed="false">Wynik</button>
+        <button type="button" data-tryb="nazwa" aria-pressed="false">Nazwa</button>
+        <button type="button" data-tryb="czas" aria-pressed="false">Czas</button>
+        <button type="button" data-tryb="glebokosc" aria-pressed="false">Głębokość</button>
+      </div>
+      <button type="button" class="md-b" id="md-oddal" aria-label="Oddal" title="Oddal (−)">−</button>
+      <button type="button" class="md-b" id="md-przybliz" aria-label="Przybliż" title="Przybliż (+)">+</button>
+      <button type="button" class="md-b" id="md-calosc" title="Całe miasto (0)">Całość</button>
+      <label class="md-opc" title="Przy przybliżeniu kamera jedzie za miejscem, w którym Lean właśnie pracuje"><input type="checkbox" id="md-sledz" checked> śledź budowę</label>
+      <label class="md-opc"><input type="checkbox" id="md-stopuj"> pauza pod kursorem</label>
+    </div>
+
+    <div class="md-grid">
+      <div class="md-mapa" id="md-mapa" tabindex="0" role="application"
+        aria-label="Mapa pracy Leana. Kółko albo przyciski plus i minus przybliżają, przeciąganie przesuwa, kliknięcie zatrzymuje i pokazuje krok, Shift z przeciąganiem zaznacza obszar, spacja wstrzymuje.">
+        <canvas id="md-plotno"></canvas>
+        <div class="md-okruchy" id="md-okruchy"></div>
+        <div class="md-pod" id="md-pod"></div>
+        <div class="md-mini" id="md-mini" hidden><canvas id="md-mini-plotno" width="248" height="248"></canvas></div>
+        <div class="md-dymek" id="md-dymek" hidden></div>
+        <div class="md-wskazowka" id="md-wskazowka">Kliknij mapę, by przybliżać kółkiem (albo trzymaj Ctrl)</div>
+      </div>
+      <aside class="md-bok" aria-label="Inspektor">
+        <div class="md-bok-top"><h2 id="md-bok-tytul">Teraz</h2><button type="button" class="md-b" id="md-wroc" hidden>× wróć</button></div>
+        <div class="md-tabs" role="tablist">
+          <button type="button" role="tab" id="md-tab-lean" aria-selected="true" aria-controls="md-insp">Lean</button>
+          <button type="button" role="tab" id="md-tab-ludzku" aria-selected="false" aria-controls="md-insp">Po ludzku</button>
+        </div>
+        <div class="md-insp" id="md-insp" role="tabpanel"></div>
+      </aside>
+    </div>
+
+    <div class="md-os" id="md-os">
+      <canvas id="md-os-plotno" tabindex="0" role="slider" aria-label="Oś czasu: przeciągnij, by przewinąć" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"></canvas>
+      <div class="md-dymek" id="md-os-dymek" hidden></div>
+    </div>
+
+    <div class="md-dol">
+      <div class="md-kod">
+        <div class="md-kod-top"><h2 id="md-kod-tytul">Moduł</h2><span id="md-kod-pod">deklaracje modułu, w którym Lean pracuje; kliknięcie pokazuje deklarację na mapie, Shift z kliknięciem ją przypina</span></div>
+        <div class="md-wiersze" id="md-wiersze"></div>
+      </div>
+      <div class="md-leg">
+        <div class="md-leg-top"><h2 id="md-leg-tytul">Legenda</h2><span id="md-leg-pod"></span></div>
+        <div class="md-legc" id="md-leg"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1 -->
+  <section class="mr-sec" id="jak-czytac">
+    <h2><span class="nr">1 · Jak czytać mapę</span>Co pokazuje mapa</h2>
+    <div class="mr-dwa">
+      <div class="mr-txt">
+        <p><b>Praca, nie przestrzeń.</b> Lean mierzy własną pracę w <b>przydziałach pamięci</b> (w Leanie:
+          <i>heartbeats</i>; limit <code>maxHeartbeats</code> liczy je w tysiącach). Sprawdzenie całego wydania to
+          <span data-k="przydzTxt"></span>, czyli <span data-k="czas1"></span> pracy jednego rdzenia nad
+          poleceniami modułów. Mapa układa te przydziały w kolejności, w jakiej powstawała praca. Kwadrat ma
+          <span data-k="komorkiTxt"></span>, więc jedna komórka to średnio <span data-k="komorkaTxt"></span>,
+          około <span data-k="komorkaMs"></span> pracy.</p>
+        <p><b>Krzywa, która wypełnia kwadrat.</b> Kolejność to kolejność <b>krzywej Hilberta</b>. Krzywa odwiedza każdą
+          komórkę raz, a chwile pracy bliskie w czasie trafiają do komórek bliskich na mapie. Dlatego kawałek pracy
+          dowolnej wielkości, od całego modułu po jedno porównanie, staje się jedną zwartą plamą, a nie paskiem.</p>
+        <p><b>Moduły w kolejności importów.</b> Każdy moduł stoi po wszystkich modułach, które importuje; przy remisie
+          decyduje alfabet, więc katalogi trzymają się razem. Tak szedłby jeden rdzeń, gdyby sprawdzał wydanie sam.
+          Prawdziwy przebieg sprawdzał <span data-k="narazMod"></span> naraz (rozdział 5).</p>
+      </div>
+      <figure class="mr-fig"><div data-rys="hilbert"></div>
+        <figcaption class="mr-cap">Krzywa Hilberta w czterech rozdzielczościach. Kolorowe pola to jeden ciąg pracy
+          podzielony na trzy moduły: każdy moduł zostaje jednym zwartym obszarem. Mapa ma
+          2<sup>11</sup> × 2<sup>11</sup> komórek. ● to początek, ○ koniec.</figcaption></figure>
+    </div>
+    <div class="mr-dwa">
+      <figure class="mr-fig"><div data-rys="zagniezdzenie"></div>
+        <figcaption class="mr-cap">Jak praca się zagnieżdża: jeden moduł (kwadrat), jego polecenia (kwartały, grube ulice)
+          i ich kroki (budynki, cienkie ulice). To rysunek poglądowy z wymyślonymi rozmiarami. Prawdziwa mapa rysuje tę
+          samą strukturę z danych.</figcaption></figure>
+      <div class="mr-txt">
+        <p><b>Dzielnice, kwartały, budynki.</b> <b>Dzielnica</b> to moduł, czyli jeden plik wydania. <b>Kwartał</b> to
+          jedno polecenie pliku, zwykle jedna deklaracja: definicja albo twierdzenie z dowodem. <b>Budynek</b> to jeden
+          krok pracy Leana w jej środku: taktyka, wyrażenie, test równości albo szukanie instancji. Kroki zagnieżdżają się
+          w krokach; <b>ulice</b> między komórkami to granice między nimi.</p>
+        <p><b>Przybliżanie.</b> Z daleka widać dzielnice z nazwą i udziałem w pracy. Bliżej pojawiają się kwartały
+          deklaracji. Jeszcze bliżej widać taktyki z wierszem i celem, a w budynkach własny zapis Leana, na przykład
+          <code>[Meta.isDefEq] ✅️ a =?= b</code>. Tekst zachowują tylko kroki od <span data-md="ciecie"></span>
+          przydziałów. Mniejsze rysuje osobny obraz pełnego zapisu (<span data-md="szczegolKiB"></span> KiB): dla każdej
+          komórki podaje klasę, wynik, poziom i granice najgłębszego kroku, który ją zajmuje.</p>
+        <p class="mr-uwaga">Przy odtwarzaniu czas zwalnia tam, gdzie patrzysz: po przybliżeniu zegar idzie wolniej, żeby
+          pracę dało się zobaczyć.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2 -->
+  <section class="mr-sec" id="lean">
+    <h2><span class="nr">2 · Lean</span>Jak Lean sprawdza dowód</h2>
+    <p>Lean czyta plik po jednym <b>poleceniu</b>. Dla deklaracji takiej jak
+      <code>theorem nazwa (argumenty) : teza := dowód</code> <b>elaborator</b> zamienia tekst w <b>term dowodu</b>.
+      Dowód pisze się często <b>taktykami</b>, takimi jak <code>simp</code>, <code>rw</code>, <code>exact</code> czy
+      <code>grind</code>. Term dowodu to pełne wyrażenie teorii typów Leana: każdy lemat zastosowany do swoich
+      argumentów, nic domyślnego. Po drodze elaborator wciąż pyta, czy dwa wyrażenia są tym samym po rachunku
+      (<b>unifikacja</b>, klasa śladu <code>Meta.isDefEq</code>). Wypełnia dziury zwane <b>metazmiennymi</b> i szuka
+      w bibliotekach <b>instancji klas typów</b>, na przykład faktu, że ℂ jest ciałem. Gdy term jest gotowy,
+      <b>jądro</b>, mały osobny program, sprawdza go od zera. Liczy się tylko werdykt jądra. Elaborator może używać
+      dowolnych heurystyk, ale jeśli zbuduje zły term, jądro go odrzuci.</p>
+    <figure class="mr-fig"><div data-rys="lean"></div></figure>
+    <p>Kolory mapy idą za tymi etapami. <b>Dopasowanie</b> (niebieski) to największy sektor:
+      <span data-md="dop"></span> pracy. W dowodzie tej wielkości rozstrzyganie, czy lemat pasuje do celu, to większość
+      wysiłku. <b>Budowa</b> (pomarańczowy), czyli same taktyki i wyrażenia, to <span data-md="bud"></span>.
+      <b>Jądro</b> (morski) to <span data-md="jad"></span>. Krok, w którym porównanie się nie udało, albo gałąź
+      szukania, która nigdzie nie prowadziła, to <b>porzucona próba</b>. Takie próby to <span data-md="zle"></span> całej
+      pracy (tryb Wynik pokazuje je na czerwono).</p>
+  </section>
+
+  <!-- 3 -->
+  <section class="mr-sec" id="wydanie">
+    <h2><span class="nr">3 · Wydanie</span>Jak zbudowany jest ten dowód</h2>
+    <div class="mr-dwa">
+      <div class="mr-txt">
+        <p>Wydanie grh-compact (25 listopada 2026) formułuje w Leanie hipotezę Riemanna i uogólnioną hipotezę Riemanna
+          dla charakterów Dirichleta i podaje ich dowody, które Lean przyjmuje. To ten sam dowód co ogłoszony 20 listopada 2026, zapisany znacznie
+          zwięźlej. Składa się z <span data-md="moduly"></span> plików, ułożonych w cztery biblioteki:</p>
+        <ul>
+          <li><b>Lib</b> to klasyczna matematyka, której dowód używa. Jej katalogi to między innymi
+            <code>Lib.Shimura</code>, <code>Lib.Weil</code>, <code>Lib.DiscreteSeries</code>,
+            <code>Lib.Cohomology</code>, <code>Lib.Adelic</code>, <code>Lib.GaloisRep</code> i
+            <code>Lib.PadicHodge</code>.</li>
+          <li><b>New</b> to nowy argument. Jego katalogi to między innymi <code>New.Filling</code>,
+            <code>New.Exchange</code>, <code>New.Selmer</code>, <code>New.Rows</code> i <code>New.Seesaw</code>.</li>
+          <li><b>Statements</b> formułuje twierdzenia, a <b>Main</b> je składa.</li>
+        </ul>
+        <p>Pod wszystkim leży <b>Mathlib</b>, wspólna biblioteka sformalizowanej matematyki. Lean wczytuje ją
+          w skompilowanej postaci (pliki <code>.olean</code>) razem z importami. Wczytywania importów nie ma na mapie;
+          zajęło łącznie <span data-k="importy"></span>, średnio <span data-k="sredniImport"></span> na moduł.</p>
+      </div>
+      <figure class="mr-fig"><div data-rys="architektura"></div>
+        <figcaption class="mr-cap">Biblioteki wydania i importy między nimi, policzone z wierszy <code>import</code> plików
+          źródłowych przy przypiętym commicie. Paski: udział każdej biblioteki w modułach, wierszach i czasie
+          sprawdzania.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="mr-sec" id="anatomia">
+    <h2><span class="nr">4 · Anatomia</span>Co znaczą karty, panele i kolory</h2>
+    <p>Wszystko na mapie pochodzi z zapisu Leana. Przykłady poniżej to kopie elementów mapy. Karta kroku to prawdziwy krok
+      wydania, wzięty z danych.</p>
+    <div class="an" data-rys="anatomia">
+      <div class="an-k">
+        <h4>Karta kroku (po przybliżeniu)</h4>
+        <div class="an-card" data-an="kolor">
+          <div class="h"><span class="an-n">1</span><span data-an="klasa"></span> <span data-an="wynik"></span> <span data-an="tekst"></span></div>
+          <div class="o"><span class="an-n">2</span><span data-an="sektor"></span>: <span data-an="ludzku"></span></div>
+          <div class="m"><span class="an-n">3</span><span data-an="koszt"></span></div>
+        </div>
+        <ul class="an-lista">
+          <li><span class="an-n">1</span><span><b>Klasa</b> węzła śladu w nawiasie, <b>wynik</b> i własny tekst Leana. ✅️ znaczy, że porównanie
+            się udało, ❌️, że się nie udało i próbę porzucono, 💥️ wyjątek.</span></li>
+          <li><span class="an-n">2</span><span><b>Sektor</b> (kolor lewej krawędzi) i to, co ta klasa pracy znaczy po ludzku.</span></li>
+          <li><span class="an-n">3</span><span><b>Koszt</b>: przydziały i czas; czas jest mierzony dla całego polecenia i dzielony w jego środku proporcjonalnie do przydziałów.</span></li>
+        </ul>
+        <p>Ten krok należy do deklaracji <code data-an="dekl"></code> w module <code data-an="modul"></code>.
+          <span data-an-porzucona hidden></span> <button type="button" class="mr-pokaz">pokaż na mapie</button></p>
+      </div>
+      <div class="an-k">
+        <h4>Podpisy dzielnic i kwartałów</h4>
+        <div class="an-card" style="--c:#e8b84f"><div class="h" data-an="dzielnica"></div><div class="m" data-an="dzielnicaUdzial"></div></div>
+        <p>Z daleka <b>dzielnice</b> mają nazwę modułu (bez <code>Lib.</code> i <code>New.</code>) i udział w pracy. Ta tutaj
+          to najdroższy moduł. Bliżej <b>kwartały</b> mają nazwę deklaracji. Grube linie to granice modułów.</p>
+        <h4 style="margin-top:1rem">Krok poniżej progu tekstu</h4>
+        <div class="an-card" style="--c:#338ced"><div class="h">[Meta.isDefEq]</div><div class="o">Dopasowanie: czy te dwa wyrażenia są tym samym …</div><div class="m" data-an="poziom"></div></div>
+        <p>Kroki zbyt małe, by zachować tekst, pochodzą z obrazu pełnego zapisu: karta podaje ich klasę, głębokość
+          (<b>poziom</b>) i wynik, jeśli nie był sukcesem.</p>
+      </div>
+      <div class="an-k">
+        <h4>Tryby kolorów</h4>
+        <ul class="an-lista">
+          <li><span><b>Sektory</b>: czym Lean się zajmował. <span class="an-sw" style="background:#338ced"></span>dopasowanie,
+            <span class="an-sw" style="background:#e76624"></span>budowa, <span class="an-sw" style="background:#00a888"></span>jądro,
+            <span class="an-sw" style="background:#a2abbd"></span>kompilator, <span class="an-sw" style="background:#5d667a"></span>poza śladem.</span></li>
+          <li><span><b>Wynik</b>: zielony to praca, która została w dowodzie, czerwony to porzucone próby, pomarańczowy to wyjątki.</span></li>
+          <li><span><b>Nazwa</b>: praca jednej taktyki albo jednej stałej, na przykład <code>simp</code> czy <code>Classical.choice</code>.</span></li>
+          <li><span><b>Czas</b>: kiedy praca się odbyła, gdyby wszystko robił jeden rdzeń.</span></li>
+          <li><span><b>Głębokość</b>: jak głęboko krok jest zagnieżdżony, w skali równych pól (każde pasmo koloru to tyle samo pracy).</span></li>
+        </ul>
+        <p><b>Kreskowane</b> pola to <span data-k="ponownieTxt"></span> drugi raz bez profilera
+          (rozdział 7). Ich koszt jest zmierzony, ale o ich wnętrzu nic nie wiadomo.</p>
+      </div>
+      <div class="an-k">
+        <h4>Panele wokół mapy</h4>
+        <ul class="an-lista">
+          <li><span><b>Inspektor</b> (po prawej): <i>Teraz</i> w czasie odtwarzania, <i>Krok</i> po kliknięciu i <i>Obszar</i> po
+            przeciągnięciu z Shiftem. Zakładka <i>Lean</i> pokazuje ślad, klasę, funkcję Leana i jej miejsce w źródłach Leana.
+            Zakładka <i>Po ludzku</i> mówi to samo bez żargonu.</span></li>
+          <li><span><b>Panel modułu</b> (pod mapą): deklaracje bieżącego modułu z ich kosztem i link do pliku na GitHubie przy
+            przypiętym commicie.</span></li>
+          <li><span><b>Oś czasu</b>: odtwarzanie tak, jakby wszystko robił jeden rdzeń. Jej wykresy liczą moduły i deklaracje już sprawdzone.</span></li>
+          <li><span><b>Legenda</b>: kolory bieżącego trybu z udziałami. Najechanie na wiersz wyróżnia go na mapie, kliknięcie
+            utrwala wyróżnienie.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5 (koszt) -->
+  <section class="mr-sec" id="koszt">
+    <h2><span class="nr">5 · Przebieg</span>Ile to trwało i na jakiej maszynie</h2>
+    <p>Wszystkie liczby na tej stronie pochodzą z jednego zapisu wydania, zrobionego <span data-k="dzien"></span> na
+      jednym węźle klastra obliczeniowego. Dla tej strony niczego nie kompilowano ponownie.</p>
+    <div class="mr-dwa">
+      <dl class="mr-dane">
+        <dt>Maszyna</dt><dd><span data-k="gniazda"></span> × <span data-k="cpuModel"></span>: <span data-k="rdzenieTxt"></span>,
+          <span data-k="watkiTxt"></span> na rdzeń, do <span data-k="ghz"></span>, pamięć podręczna L3
+          <span data-k="l3"></span>, <span data-k="numaTxt"></span>; <span data-k="ram"></span> pamięci.
+          <br><small>Model procesora odczytał <code>lscpu</code> na węźle tej samej partycji z tym samym układem procesorów,
+          bo węzeł zapisu był wtedy zajęty. Rdzenie i pamięć węzła zapisu podał system kolejkowy.</small></dd>
+        <dt>Zadanie</dt><dd><span data-k="rdzenieZadTxt"></span>, po <span data-k="narazMod"></span>
+          naraz; <span data-k="sciana"></span> od startu do końca (<span data-k="start"></span>–<span data-k="koniec"></span>).
+          Przed startem Lean i wszystkie skompilowane biblioteki (<span data-k="kopiaGB"></span>) trafiły do pamięci węzła,
+          co zajęło <span data-k="kopia"></span>.</dd>
+        <dt>Drugie zadanie</dt><dd>ponowny zapis <span data-k="dogrywka"></span> modułów z trzecią próbą (rozdział 7):
+          <span data-k="dogrywkaSciana"></span>, <span data-k="dogrywkaNaraz"></span> naraz.</dd>
+        <dt>Próba</dt><dd>dla porównania kompilacja jak w budowie i w jednym wątku; liczba modułów:
+          <span data-k="probaModuly"></span>; <span data-k="proba"></span> na <span data-k="probaRdzenie"></span> rdzeniach.</dd>
+        <dt>Oprogramowanie</dt><dd>Lean <span data-k="lean"></span> (<span data-k="leanPlatforma"></span>, commit <code data-k="leanCommit"></code>),
+          Mathlib <code data-k="mathlib"></code>, grh-compact <code data-k="commit"></code>.</dd>
+        <dt>Praca</dt><dd><b data-k="czas1"></b> jednego rdzenia nad poleceniami (<span data-k="czas1s"></span>);
+          <span data-k="importy"></span> wczytywania importów; <span data-k="narzut"></span> narzutu zapisu (zapis śladu);
+          wszystkie procesy razem <b data-k="procesy"></b>. Przy <span data-k="naraz"></span> modułach naraz moduły zajęły
+          <span data-k="scianaModuly"></span>, czyli przyspieszenie <span data-k="przyspieszenie"></span>. Najdłuższy moduł,
+          <code data-k="najdluzszy"></code>, trwał <span data-k="najdluzszyCzas"></span>.</dd>
+      </dl>
+      <figure class="mr-fig"><div data-rys="przebieg"></div></figure>
+    </div>
+    <h3>Co dokładnie uruchomiono</h3>
+    <p>Każdy moduł szedł jako osobny proces. Skrypt zadania uruchamia procesy, <span data-k="naraz"></span> naraz, a każdy
+      proces uruchamia Leana na naszym programie zapisującym. Te wiersze to cytaty ze skryptów zadania:</p>
+    <pre class="mr-kod" data-kod="polecenia"></pre>
+    <p><code>lean --run MiastoRH.lean</code> uruchamia program zapisujący, program w Leanie, w samym Leanie. Program wczytuje
+      importy modułu z gotowej budowy wydania. Potem elaboruje każde polecenie z opcjami budowy z
+      <code>lakefile.toml</code> (cytat niżej). Profiler jest włączony (kroki od <span data-md="prog"></span> przydziałów,
+      ich tekst od <span data-md="progT"></span>), a elaboracja idzie w jednym wątku (<code>Elab.async false</code>), żeby
+      całą pracę polecenia liczył jeden licznik. Dla każdego polecenia program zapisuje przydziały, czas i ślad jako JSON.</p>
+    <pre class="mr-kod" data-kod="lake"></pre>
+    <p class="mr-uwaga"><b>To nie jest czas budowy.</b> To czas zapisu: profiler jest włączony, każdy moduł jest sprawdzany
+      osobno z gotowych importów, a jeden węzeł obsługuje naraz <span data-k="narazMod"></span>. Zwykłej równoległej budowy
+      wydania od zera (<code>lake build</code>) tu nie mierzono.</p>
+    <figure class="mr-fig"><div data-rys="potok"></div>
+      <figcaption class="mr-cap">Od źródła do tej strony: zapis na klastrze, potem generator
+        (<code>scripts/lean_miasto_rh.py</code>, <code>scripts/lean_miasto_rh_koszt.py</code>), który układa pracę
+        i liczy każdą liczbę pokazaną tutaj.</figcaption></figure>
+  </section>
+
+  <!-- 6 (wiersze) -->
+  <section class="mr-sec" id="wiersze">
+    <h2><span class="nr">6 · Wiersz po wierszu</span>Gdzie idzie czas</h2>
+    <p><b>Jak przypisujemy czas wierszom.</b> Profiler Leana zapisuje, do którego polecenia należy krok, ale nie podaje
+      wiersza. Drzewo informacji Leana zapisuje, gdzie zaczyna się każda taktyka. Każdy zapisany krok taktyki łączymy
+      z jego wpisem w tym drzewie (ten sam rodzaj składni, ten sam początek tekstu) i pracę w jego środku liczymy
+      pierwszemu wierszowi taktyki. Praca poza taktykami idzie na pierwszy wiersz deklaracji: teza, dowody termowe,
+      kontrola jądra i polecenia sprawdzone bez profilera. To <span data-k="naGlownym"></span> czasu.</p>
+    <p>Zapisana praca przypada na <span data-k="wierszeZPraca"></span> z <span data-k="wierszeWszystkie"></span>
+      wierszy (<span data-k="wierszeZPracaProc"></span>). Reszta to komentarze, puste wiersze i wiersze, których praca należy do
+      innego wiersza. Czas jest bardzo skupiony. Połowa czasu przypada na <b data-k="w50Txt"></b>
+      (<span data-k="w50proc"></span> wszystkich), 90% na <span data-k="w90Txt"></span>, a na 10 najdroższych wierszy
+      przypada <span data-k="top10"></span> czasu.</p>
+    <div class="ch-dwa">
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="krzywa"></div>
+        <figcaption class="mr-cap">Skumulowany udział czasu w zależności od liczby najdroższych wierszy. Najedź, żeby
+          odczytać dowolny punkt.</figcaption></figure>
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="kosze"></div>
+        <figcaption class="mr-cap">Wiersze pogrupowane według czasu. Z lewej: ile wierszy wpada do każdej grupy. Z prawej:
+          ile czasu zajmują razem. Garstka wierszy powyżej 10 s waży tyle, co tysiące szybkich.</figcaption></figure>
+    </div>
+    <h3 id="mr-najdrozsze-t">Najdroższe wiersze</h3>
+    <figure class="mr-fig" id="mr-najdrozsze"><div data-rys="najdrozsze"></div>
+      <figcaption class="mr-cap">Każdy wiersz to cytat z wydania przy przypiętym commicie; link otwiera go na GitHubie.
+        „Co tam robi Lean” podaje najgłębszą taktykę, do której należy większość czasu wiersza, i klasę śladu, która
+        w środku przeważa. „Pokaż” przenosi mapę w to miejsce.</figcaption></figure>
+    <div class="ch-dwa">
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="taktyki"></div>
+        <figcaption class="mr-cap">Czas według taktyki. Każdy krok liczy się najgłębszej taktyce nad nim, więc taktyki
+          zagnieżdżone nie są liczone dwa razy. <code>rw</code> rozwija się w <code>rewrite</code> i tam jest zapisana jego
+          praca.</figcaption></figure>
+      <figure class="mr-fig"><div data-rys="deklaracje"></div>
+        <figcaption class="mr-cap">Najdroższe deklaracje: czas ich poleceń, z linkami do ich wierszy.</figcaption></figure>
+    </div>
+    <div class="ch-dwa">
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="moduly"></div>
+        <figcaption class="mr-cap">Każdy moduł: wiersze i czas sprawdzania, obie osie w skali logarytmicznej. Długie pliki
+          nie zawsze są wolne. Kilka krótkich plików zawiera jeden trudny krok.</figcaption></figure>
+      <figure class="mr-fig"><div class="ch-wrap" data-rys="katalogi"></div>
+        <figcaption class="mr-cap">Katalogi według czasu sprawdzania, z liczbą modułów w każdym.</figcaption></figure>
+    </div>
+  </section>
+
+  <!-- 7 (metoda) -->
+  <section class="mr-sec" id="metoda">
+    <h2><span class="nr">7 · Metoda</span>Co zmierzono, a co ułożyliśmy</h2>
+    <p>Lean <span data-md="lean"></span> sprawdził każdy z <span data-md="moduly"></span> modułów od nowa, po wczytaniu jego
+      importów z gotowej budowy wydania. Przy każdym z <span data-md="polecenia"></span> poleceń program zapisujący zmierzył
+      przydziały i czas. W środku polecenia profiler zapisał każdy krok dłuższy niż <span data-md="prog"></span>
+      przydziałów, razem <span data-md="wezlyPelne"></span> kroków. Tekst kroku (wypisanie wyrażeń kosztuje więcej niż ich
+      sprawdzenie) zachowaliśmy dla kroków od <span data-md="progT"></span> przydziałów. Żeby strona się zmieściła, własny
+      budynek z tekstem mają tylko kroki od <span data-md="ciecie"></span> przydziałów. Mniejsze rysuje obraz pełnego
+      zapisu, a udziały sektorów i wyników liczymy z pełnego zapisu. Czas w środku polecenia dzielimy proporcjonalnie do
+      przydziałów.</p>
+    <p>Profiler sam przydziela pamięć, a limity Leana, na przykład limit szukania instancji klas, liczą przydziały. Pod
+      profilerem wyszukiwanie bliskie limitu potrafi więc go przekroczyć. Gdy polecenie pod profilerem kończy się błędem,
+      program zapisujący sprawdza je drugi raz, od tego samego stanu, bez profilera. Takich poleceń było
+      <span data-md="ponownie"></span>. Mają zmierzone przydziały i czas, ale nie mają kroków w środku; na mapie są
+      kreskowane.</p>
+    <figure class="mr-fig"><div data-rys="proby"></div>
+      <figcaption class="mr-cap">Do trzech prób na polecenie. Każda kolejna próba zaczyna od stanu Leana sprzed polecenia,
+        a zapis zachowuje ostatnią próbę (<code>lean/MiastoRH.lean</code>).</figcaption></figure>
+    <p>Elaboracja w jednym wątku nie jest też dokładnie drogą zwykłej budowy. W budowie Lean najpierw ustala tezę
+      twierdzenia, a dowód elaboruje w osobnym wątku. Gdy polecenie także bez profilera kończy się błędem, program
+      zapisujący sprawdza je trzeci raz, tak jak budowa (<span data-md="wTleOpis"></span>). Jego czas jest wtedy zmierzony,
+      a przydziały oszacowane z czasu średnim tempem modułu. Oszacowane przydziały to <span data-md="oszacowane"></span>
+      całości.</p>
+    <p class="ap-claim k"><b>Co policzył Lean, a co ułożyliśmy my.</b> Lean policzył ślady i ich teksty, przydziały, czasy
+      poleceń, cele i taktyki. <span data-md="werdykt"></span> Ułożenie na mapie, kolejność „jednego rdzenia”, kolory,
+      przycięcie, podział czasu w środku polecenia, przypisanie czasu wierszom i opisy „po ludzku” są nasze.</p>
+  </section>
+
+  <!-- 8 -->
+  <section class="mr-sec" id="slownik">
+    <h2><span class="nr">8 · Słowa</span>Słowniczek</h2>
+    <dl class="mr-slow">
+      <div><dt>przydział (heartbeat)</dt><dd>Jeden mały przydział pamięci przez Leana; w nich Lean liczy swoją pracę.
+        Limity takie jak <code>maxHeartbeats</code> liczy się w tysiącach przydziałów.</dd></div>
+      <div><dt>polecenie</dt><dd>Jeden element pliku najwyższego poziomu: <code>theorem</code>, <code>def</code>,
+        <code>instance</code>, <code>open</code>, <code>namespace</code> i tak dalej. Lean sprawdza plik polecenie po poleceniu.</dd></div>
+      <div><dt>deklaracja</dt><dd>Nazwana definicja albo twierdzenie, które polecenie dodaje do środowiska Leana.</dd></div>
+      <div><dt>elaborator</dt><dd>Część Leana, która zamienia to, co piszemy (z argumentami domyślnymi, notacją
+        i taktykami), w całkowicie jawne termy.</dd></div>
+      <div><dt>term, term dowodu</dt><dd>Wyrażenie teorii typów Leana. Dowód tezy to term, którego typem jest ta teza.</dd></div>
+      <div><dt>taktyka</dt><dd>Instrukcja, która przekształca bieżący cel, na przykład <code>simp</code>, <code>rw</code>,
+        <code>exact</code> czy <code>grind</code>. Dowód taktykami to skrypt, który buduje term dowodu.</dd></div>
+      <div><dt>cel</dt><dd>To, co zostało do udowodnienia w danym miejscu dowodu taktykami: założenia nad kreską, teza po
+        <code>⊢</code>.</dd></div>
+      <div><dt>metazmienna</dt><dd>Dziura w termie, którą Lean wypełnia później, na przykład argument, który sam potrafi
+        odgadnąć.</dd></div>
+      <div><dt>unifikacja (<code>isDefEq</code>)</dt><dd>Rozstrzyganie, czy dwa wyrażenia są równe po rozwinięciu definicji
+        i rachunku, z wypełnianiem metazmiennych po drodze.</dd></div>
+      <div><dt>instancja klasy typów</dt><dd>Zarejestrowany fakt o typie, na przykład „ℂ jest ciałem”. Lean szuka instancji
+        sam (<code>Meta.synthInstance</code>).</dd></div>
+      <div><dt>jądro</dt><dd>Mały zaufany program, który sprawdza od nowa każdy gotowy term. Liczy się tylko jego werdykt.</dd></div>
+      <div><dt>moduł, import, <code>.olean</code></dt><dd>Moduł to jeden plik. Importuje inne moduły, które Lean wczytuje
+        w skompilowanej postaci z plików <code>.olean</code>.</dd></div>
+      <div><dt>profiler, ślad</dt><dd>Wbudowany pomiar Leana. Zapisuje drzewo kroków (ślad) z ich kosztem; kroki poniżej
+        progu zlewają się z rodzicem.</dd></div>
+      <div><dt>porzucona próba</dt><dd>Praca w środku kroku, który się nie udał (❌️), na przykład porównania, które nie
+        pasowało. Lean się wycofuje i próbuje inaczej.</dd></div>
+      <div><dt>krzywa Hilberta</dt><dd>Droga przez wszystkie komórki kwadratu, która sąsiadów w ciągu trzyma blisko
+        w kwadracie (D. Hilbert, 1891).</dd></div>
+      <div><dt>sektor</dt><dd>Nasze pogrupowanie klas śladu według tego, czym Lean się zajmuje: dopasowanie, budowa, jądro,
+        kompilator, poza śladem.</dd></div>
+    </dl>
+  </section>
+
+  <!-- 9 -->
+  <section class="mr-sec" id="sterowanie">
+    <h2><span class="nr">9 · Sterowanie</span>Jak używać mapy</h2>
+    <p>Kółko myszy (po kliknięciu w mapę albo z Ctrl) lub przyciski + i − przybliżają, przeciąganie przesuwa, dwuklik
+      przybliża krok. Kliknięcie zatrzymuje odtwarzanie i otwiera krok w inspektorze; Shift z przeciąganiem pyta o cały
+      obszar. Oś czasu pod mapą przewija się przeciąganiem. Klawisze na mapie: spacja (start i pauza), + i −, 0 (całe
+      miasto), Esc. Przewodnik można włączyć w każdej chwili z góry strony; w przewodniku ← i → przechodzą między krokami,
+      a Esc go kończy.</p>
+  </section>
+
+  <section class="ap-src">
+    <h2>Źródła</h2>
+    <ul>
+      <li><b>L. Sernau i in.</b>, grh-lean, wydanie skondensowane (25.11.2026), katalog <code>grh-compact</code>:
+        <a href="https://github.com/lsernau/grh-lean/tree/72fead102f663d5c7a407964a13dc0cf9d977207/grh-compact">github.com/lsernau/grh-lean</a>,
+        commit <code data-md="commit"></code>; Lean <span data-md="toolchain"></span>, Mathlib
+        <code data-md="mathlib"></code>. Ten sam dowód co ogłoszony 20.11.2026 przez L. Alpöge, przepisany znacznie
+        zwięźlej. Z tego wydania pochodzą cytowane na tej stronie wiersze kodu, a także cytaty z Leana na slajdach wykładu.</li>
+      <li><b>L. de Moura, S. Ullrich</b>, The Lean 4 Theorem Prover and Programming Language, <i>CADE-28</i>, LNCS 12699 (2021),
+        625–635; <a href="https://lean-lang.org/">lean-lang.org</a>. Zapis: Lean <span data-md="lean"></span>,
+        <span data-md="data"></span>; opcje profilera <code>trace.profiler</code>, <code>trace.profiler.threshold</code>
+        <span data-md="prog"></span>, <code>trace.profiler.useHeartbeats</code>, <code>Elab.async false</code>.</li>
+            <li>Program zapisujący (program w Leanie uruchamiany przez <code>lean --run</code>), skrypty zadania na klastrze i generatory są w repozytorium wykładu. Cytowane na tej stronie polecenia i opcje pochodzą z nich, a każdą liczbę generatory liczą z zapisu. Sumy SHA-256 skopiowanych plików: <a href="PROVENANCE.json">PROVENANCE.json</a>.</li>
+      <li><b>D. Hilbert</b>, Über die stetige Abbildung einer Linie auf ein Flächenstück, <i>Mathematische Annalen</i> 38 (1891),
+        459–460.</li>
+    </ul>
+  </section>
+</main>
+
+<footer class="ap-foot">
+  <p>Przygotowane na IX wykład im. Stanisława Ulama (Poznań, 11 grudnia 2026) i skopiowane na tę stronę programem <code>scripts/import_city.py</code>; sumy SHA-256 wszystkich plików są w <a href="PROVENANCE.json">PROVENANCE.json</a> · <a href="../index.html" hreflang="en" lang="en">strona główna (po angielsku)</a> · <a href="index.html" hreflang="en" lang="en">English version</a></p>
+</footer>
+
+<script src="assets/js/lean-miasto-rh.js"></script>
+<script src="assets/js/lean-miasto-rh-koszt.js"></script>
+<script src="assets/js/miasto-dowodu.js"></script>
+<script src="assets/js/miasto-rh-strona.js"></script>
+</body>
+</html>
