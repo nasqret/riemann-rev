@@ -487,7 +487,7 @@
     if (o) return o;
     o = [];
     const k = KLN[KL[i]];
-    o.push(['h', `[${k}] ${STATUS[WY[i]]}`.trim()]);
+    o.push(['h', `[${KLP(k)}] ${STATUS[WY[i]]}`.trim()]);
     for (const l of TXT[TX[i]].split('\n')) if (l.trim()) o.push(['t', l]);
     const st = KROK_W[i];
     if (st >= 0) {
@@ -1109,7 +1109,7 @@
     const k = KLN[KL[i]], op = OP.klasy[k];
     const st = WY[i] === 1 ? '<span class="md-st-ok">✓</span>' : WY[i] === 2 ? '<span class="md-st-no">' + tr('✗ nie pasuje', '✗ no match') + '</span>' : WY[i] === 3 ? '<span class="md-st-wy">' + tr('! wyjątek', '! exception') + '</span>' : '';
     const l = LIN[i];
-    dymek.innerHTML = `<b>[${esc(k)}]</b> ${st} · ${esc(SEK[SEKN[i]].nazwa)}<code>${esc(TXT[TX[i]].split('\n').slice(0, 4).join('\n'))}</code>`
+    dymek.innerHTML = `<b>[${esc(KLP(k))}]</b> ${st} · ${esc(SEK[SEKN[i]].nazwa)}<code>${esc(TXT[TX[i]].split('\n').slice(0, 4).join('\n'))}</code>`
       + `<div>${nf(A1[i] - A0[i])} ${tr('przydz.', 'alloc.')} (${proc((A1[i] - A0[i]) / S)}) · ${czas(T1[i] - T0[i])}${l > 0 ? tr(' · wiersz ', ' · line ') + l : ''}</div>`
       + (op ? `<div>${esc(op.ludzku)}</div>` : '') + szczegolPod(sx, sy, i);
     dymek.hidden = false;
@@ -1263,7 +1263,7 @@
   function cele(lista, puste) { return lista.length ? lista.slice(0, 4).map(celHtml).join('') + (lista.length > 4 ? `<p>${tr('… i', '… and')} ${lista.length - 4} ${tr('więcej', 'more')}</p>` : '') : `<p>${puste}</p>`; }
   function sladLean(i, ileDzieci) {
     const k = KLN[KL[i]];
-    let s = `<span class="c">[${esc(k)}]</span> ${lnSt(i)} ${esc(TXT[TX[i]])}`;
+    let s = `<span class="c">[${esc(KLP(k))}]</span> ${lnSt(i)} ${esc(TXT[TX[i]])}`;
     const ks = KIDS[i];
     for (const c of ks.slice(0, ileDzieci)) {
       s += `\n  <span class="md-lnk" data-w="${c}"><span class="c">[${esc(KLP(KLN[KL[c]]))}]</span></span> ${lnSt(c)} ${esc(pierwsza(TXT[TX[c]]))}${KIDS[c].length ? ' <span class="d">▶</span>' : ''}`;
@@ -1293,7 +1293,7 @@
     const tag = TGN[TG[i]];
     let h = `<h3>${tr('Ślad Leana', 'Lean trace')}</h3>${sladLean(i, 40)}`;
     h += '<dl class="md-dl">';
-    h += `<dt>${tr('Klasa', 'Class')}</dt><dd><code>${esc(k)}</code> · ${esc(SEK[SEKN[i]].nazwa)}</dd>`;
+    h += `<dt>${tr('Klasa', 'Class')}</dt><dd><code>${esc(KLP(k))}</code> · ${esc(SEK[SEKN[i]].nazwa)}</dd>`;
     if (op.funkcja && op.funkcja !== '—') h += `<dt>${tr('Funkcja', 'Function')}</dt><dd><code>${esc(op.funkcja)}</code>${op.miejsce ? `<br><code>${esc(op.miejsce)}</code>` : ''}</dd>`;
     if (op.lean) h += `<dt>${tr('Co robi Lean', 'What Lean does')}</dt><dd>${esc(op.lean)}</dd>`;
     if (k === 'Elab.step' && tag) {
